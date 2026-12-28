@@ -44,6 +44,7 @@ button.st{border:0;background:transparent;padding:0;font:inherit;font-size:12px;
 .fk i{display:inline-block;width:18px;height:6px;border-radius:3px;margin:0 6px 2px 0}.fa{background:linear-gradient(90deg,#ff6b6b,#ffd034,#69db7c)}.fb{background:#fff;margin-left:12px!important}.kl small{font-weight:600;color:#c9c5e8;font-size:14px;margin-left:6px}.kl .du i{background:#fff}
 .kr{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:600}.kr input{width:26px;height:26px;flex:none;padding:0;accent-color:var(--blk)}
 summary{font-weight:700;cursor:pointer;padding:6px 0}details[open] summary{margin-bottom:10px}
+.tk{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.35em;border:2px solid #1d1a3d}
 </style></head><body><main id="m"></main><script>
 window.FRAM=true;
 const API="https://script.google.com/macros/s/AKfycbyKW7laiFk4JDQMGxnSkt0B-E7QST8mzEqjoAgO0AuBY2Fh0AiVEz4c88auV26B0slA/exec?api=1";
@@ -112,6 +113,26 @@ function statistik(s){
  '<section class="kort jag"><div class="bred"><p class="dov">'+x(vald)+(vald===s.jag?' (du)':'')+(per==='dag'?'':', snitt per dag')+'</p><p class="stor">'+(jag.dagar?tid(jag.snitt):'Ingen tid inskickad')+'</p>'+(jag.dagar?'<p class="dov">'+(per==='dag'?'':'Totalt '+tid(jag.tot)+' på '+jag.dagar+(jag.dagar===1?' dag. ':' dagar. '))+(diff===null?'':Math.abs(diff)<3?'Ungefär som '+ord+' innan.':tid(Math.abs(diff))+(diff>0?' mer':' mindre')+' än '+ord+' innan.')+'</p>':'')+'</div>'+
  '<div class="bred">'+graf(s,vald,dagar,lång,per==='dag'?a:dv)+'</div>'+(per==='dag'||dv||!jag.dagar?'':'<p class="dov bred">Tryck på en dag för att se bara den.</p>')+(dv?dagrad(s,vald,dv,per==='vecka'?'Visa hela veckan':'Visa hela månaden'):'')+mot(s,vald,p1,p2)+(jag.dagar?'<div class="bred">'+delar(s,vald,p1,p2)+'</div>':'')+'</section>'+
  '<section class="kort"><div><h2>Alla</h2><p class="dov">'+(per==='dag'?'Minst överst.':'Snitt per dag. Minst överst.')+' Tryck på någon för att jämföra.</p></div>'+(alla.length?'<ol class="b">'+alla.map((q,i)=>'<li class="r val"'+(q.namn===vald?' aria-current="true"':'')+'><button data-vem="'+x(q.namn)+'" aria-label="Visa '+x(q.namn)+'"></button>'+ring(q.namn,s.färger[q.namn]||0,!i&&alla.length>1)+'<div class="n"><span>'+(i+1)+'. '+x(q.namn)+(q.namn===s.jag?' (du)':'')+'</span><span>'+tid(q.snitt)+'</span></div><div class="s"><i style="width:'+Math.max(3,q.snitt/topp*100)+'%;background:'+FÄRG[s.färger[q.namn]||0]+'"></i></div>'+(per==='dag'?'':'<span class="dov">'+q.dagar+(q.dagar===1?' dag':' dagar')+', totalt '+tid(q.tot)+'</span>')+'</li>').join('')+'</ol>':'<p>Ingen har skickat in för den här perioden.</p>')+'</section>'}
+// veckans tips: bygger på senaste hela veckan (mån till sön) och är samma hela veckan. Visas bara för en själv.
+const TIPS={
+ 'Sociala medier':['Lägg en tidsgräns på apparna under Inställningar, Skärmtid.','Stäng av notiserna från apparna i en vecka.','Flytta apparna från hemskärmen, så öppnar du dem mer sällan av vana.','Låt telefonen ligga i ett annat rum när du ska sova.'],
+ 'Spel':['Bestäm före hur många rundor du ska spela, och sluta där.','Välj en spelfri kväll i veckan.','Stäng av notiserna från spelen, så lockar de inte tillbaka dig.','Ställ en timer när du börjar spela.'],
+ 'Film och tv':['Stäng av automatisk uppspelning, så börjar inte nästa avsnitt av sig själv.','Bestäm före hur många avsnitt det blir.','Välj en kväll i veckan utan film och tv på telefonen.','Titta tillsammans med någon på tv:n i stället.'],
+ 'Meddelanden':['Ring i stället när det blir många meddelanden fram och tillbaka.','Svara på allt samlat några gånger om dagen.','Stäng av notiserna från gruppchattar som kan vänta.'],
+ 'Webbläsare':['Stäng gamla flikar, så fastnar du inte i dem.','Skriv upp det du vill söka på och ta allt på en gång.','Lägg undan telefonen när du har hittat det du letade efter.'],
+ 'Nyheter':['Läs nyheterna en gång på morgonen och en gång på kvällen.','Stäng av nyhetsnotiserna i en vecka.']};
+const ALLM=['Lägg undan telefonen under maten.','Ladda telefonen utanför sovrummet.','Välj en timme om dagen helt utan telefon.','Lämna telefonen hemma på en kort promenad.'];
+function tips(s){
+ const n=s.jag,m0=D(s.idag,-vdag(s.idag));let a=D(m0,-7);
+ if(summa(s,n,a,D(a,6)).dagar<4)a=D(a,-7); // förra veckan har inte kommit in än
+ const v=summa(s,n,a,D(a,6));if(v.dagar<4)return '';
+ const nr=Math.round(Date.parse(m0)/6048e5),råd=l=>l[nr%l.length],K=katsnitt(s,n,a,D(a,6)),F=katsnitt(s,n,D(a,-7),D(a,-1));
+ const k=K&&Object.keys(K).filter(q=>q!=='Övrigt'&&K[q]>=10).sort((p,q)=>K[q]-K[p])[0],bas=k?K[k]:v.snitt;
+ const mindre=Math.min(30,Math.max(5,Math.round(bas*.2/5)*5)),ökat=k&&F?Math.round(bas-(F[k]||0)):0;
+ const ram=(rub,txt)=>'<section class="kort" id="tips"><div><p class="dov">Veckans tips till dig</p><h2>'+rub+'</h2></div>'+txt+'<p class="dov">Bygger på vecka '+vecka(a)+'. Bara du ser tipset.</p></section>';
+ if(bas<30&&!k)return ram('Fortsätt så här','<p>Du hade bara '+tid(v.snitt)+' om dagen. Inget att dra ner på.</p>');
+ return ram((k?'<i class="tk" style="background:'+kfärg(k)+'"></i>Dra ner på '+x(k.toLowerCase()):'Dra ner lite på allt'),
+  '<p>'+(k?'Du lade <b>'+tid(bas)+' om dagen</b> på det'+(Math.abs(ökat)<5?'.':', '+tid(Math.abs(ökat))+(ökat>0?' mer':' mindre')+' än veckan innan.'):'Du hade <b>'+tid(bas)+' om dagen</b>.')+' Med '+mindre+' min mindre om dagen sparar du '+tid(mindre*7)+' på en vecka.</p><p><b>Prova:</b> '+råd(k&&Object.hasOwn(TIPS,k)?TIPS[k]:ALLM)+'</p>')}
 // 2. min egen översikt, överst på startsidan
 function minvecka(s){
  const g=D(s.idag,-1),dagar=[];for(let q=6;q>=0;q--)dagar.push(D(g,-q));const h=s.hist[s.jag]||{};if(!Object.keys(h).length)return '';
@@ -143,6 +164,7 @@ function rita(s){NU=s;
  if(Object.keys(s.hist).length)h+='<div class="flikar"><button data-flik="kamp" aria-pressed="'+(flik==='kamp')+'">Tävlingen</button><button data-flik="stat" aria-pressed="'+(flik==='stat')+'">Statistik</button></div>';
  if(flik==='stat')return M.innerHTML=h+statistik(s);
  h+='<section class="kort jag">'+(p>=0?placering(p+1,L.length)+'<div><p class="dov">'+x(s.jag)+', plats '+(p+1)+' av '+L.length+'</p><p class="stor">'+tid(L[p].snitt)+'</p><p class="dov">per dag i '+MÅN[s.månad-1]+'</p></div><p class="mal bred">'+mål(L,p)+'</p>':'<div class="bred"><p class="stor">Ny månad, ny chans</p><p class="dov">Placeringen kommer när månadens första tider har skickats.</p></div>')+minvecka(s)+(gammal?'<div class="bred">'+formen+'</div>':'')+'</section>';
+ h+=tips(s);
  if(s.har&&!s.nyknapp&&!s.genväg.includes('487d5614'))h+='<section class="kort" id="nyk"><div><h2>Byt till nya knappen, en gång</h2><p class="dov">Rutan försvinner när din tid har kommit in.</p></div><ol class="steg"><li>Hämta knappen, slå på automationen och välj Lägg till genväg. Har du den redan hoppar du över det här.'+(s.genväg?'<a class="k l" target="_top" href="'+x(s.genväg)+'">Hämta knappen</a>':'')+'</li><li>Tryck här en gång. Sedan sker allt av sig självt.'+länk('Skarmknappen')+'</li></ol>'+(väntar?'<p class="vänt" role="status">'+(Date.now()-väntar<12e4?'<i></i>Väntar på din tid':'<b>Din tid har inte kommit fram.</b> Tryck på knappen en gång till. Händer inget finns Skarmknappen troligen inte i Genvägar.')+'</p>':'')+'<p class="dov">Alla i familjen ser vilka slags appar tiden går till, till exempel spel eller sociala medier, men inte vilka appar det är. Den gamla knappen, Skarmkampen, kan du sedan ta bort i Genvägar.</p></section>';
  if(s.träning)h+='<section class="kort"><h2>Vi tränar till och med 31 december</h2><p>Testa allt i lugn och ro. Ingen vinner och ingen bjuder i december. Den 1 januari börjar det på riktigt'+(s.träning===1?', alltså i morgon.':', om '+s.träning+' dagar.')+'</p></section>';
  if(s.förra)h+='<section class="kort"><h2>'+x(s.förra.bäst.namn)+' vann '+MÅN[s.förra.månad-1]+'</h2><p>'+tid(s.förra.bäst.snitt)+' per dag. '+x(s.förra.sämst.namn)+' hade mest, '+tid(s.förra.sämst.snitt)+' per dag, och står för priset.</p></section>';
@@ -178,7 +200,7 @@ function hämtaAllt(){if(!KOD){M.innerHTML='<h1>Skärmkampen</h1><section class=
  .then(rita).catch(()=>{M.innerHTML='<h1>Skärmkampen</h1><section class="kort"><h2>Ingen kontakt</h2><p>Kolla att du har internet och försök igen.</p><button class="k" id="om">Försök igen</button></section>';document.getElementById('om').onclick=hämtaAllt})}
 hämtaAllt();
 // ny version av appen laddas av sig själv, även när telefonen har sparat den gamla
-const VERSION='326ba43ca42e';
+const VERSION='f6fe825c05b3';
 const kollaVersion=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[a-f0-9]{12}$/.test(v)&&v!==VERSION&&!location.search.includes(v))location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 kollaVersion();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')kollaVersion()});
