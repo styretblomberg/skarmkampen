@@ -96,7 +96,7 @@ function delar(s,n,a,b){
  return '<p class="kh">Det här går tiden till</p>'+(B?'<p class="dov fk"><i class="fa"></i>'+x(n)+' <i class="fb"></i>Du</p>':'')+'<ul class="kl">'+alla.map(k=>'<li><span><i style="background:'+kfärg(k)+'"></i>'+x(k)+'</span><b>'+tid(A[k]||0)+(B?' <small>du '+tid(B[k]||0)+'</small>':'')+'</b><div><i style="width:'+(A[k]||0)/max*100+'%;background:'+kfärg(k)+'"></i></div>'+(B?'<div class="du"><i style="width:'+(B[k]||0)/max*100+'%"></i></div>':'')+'</li>').join('')+'</ul>'}
 function mot(s,n,a,b){if(n===s.jag)return '';const p=summa(s,n,a,b),q=summa(s,s.jag,a,b);if(!p.dagar||!q.dagar)return '';const d=Math.round(q.snitt-p.snitt);
  return '<p class="mal bred">Du hade <b>'+tid(q.snitt)+'</b>'+(Math.abs(d)<3?', ungefär lika mycket.':', '+tid(Math.abs(d))+(d>0?' mer':' mindre')+' än '+x(n)+'.')+'</p>'}
-const dagrad=(s,n,d)=>'<div class="bred val1"><p><b>'+dagnamn(d)+'</b>, '+tid((s.hist[n]||{})[d]||0)+'</p><button data-dag="'+d+'">Stäng dagen</button></div>';
+const dagrad=(s,n,d,text)=>'<div class="bred val1"><p><b>'+dagnamn(d)+'</b>, '+tid((s.hist[n]||{})[d]||0)+'</p><button data-dag="'+d+'">'+text+'</button></div>';
 function statistik(s){
  const [a,b,rub]=period(s,skift),[fa,fb]=period(s,skift+1),vald=s.hist[vem]?vem:s.jag,jag=summa(s,vald,a,b),f=summa(s,vald,fa,fb),ord={dag:'dagen',vecka:'veckan',månad:'månaden'}[per];
  const första=Object.values(s.hist).flatMap(o=>Object.keys(o)).sort()[0]||s.idag,lång=per==='månad';
@@ -109,14 +109,14 @@ function statistik(s){
  '<div class="flikar tre">'+['dag','vecka','månad'].map(q=>'<button data-per="'+q+'" aria-pressed="'+(q===per)+'">'+q[0].toUpperCase()+q.slice(1)+'</button>').join('')+'</div>'+
  '<div class="bl"><button data-skift="1" aria-label="Föregående"'+(a<=första?' disabled':'')+'>&lsaquo;</button><b>'+rub+'</b><button data-skift="-1" aria-label="Nästa"'+(skift?'':' disabled')+'>&rsaquo;</button></div>'+
  '<section class="kort jag"><div class="bred"><p class="dov">'+x(vald)+(vald===s.jag?' (du)':'')+(per==='dag'?'':', snitt per dag')+'</p><p class="stor">'+(jag.dagar?tid(jag.snitt):'Ingen tid inskickad')+'</p>'+(jag.dagar?'<p class="dov">'+(per==='dag'?'':'Totalt '+tid(jag.tot)+' på '+jag.dagar+(jag.dagar===1?' dag. ':' dagar. '))+(diff===null?'':Math.abs(diff)<3?'Ungefär som '+ord+' innan.':tid(Math.abs(diff))+(diff>0?' mer':' mindre')+' än '+ord+' innan.')+'</p>':'')+'</div>'+
- '<div class="bred">'+graf(s,vald,dagar,lång,per==='dag'?a:dv)+'</div>'+(per==='dag'||dv||!jag.dagar?'':'<p class="dov bred">Tryck på en dag för att se bara den.</p>')+(dv?dagrad(s,vald,dv):'')+mot(s,vald,p1,p2)+(jag.dagar?'<div class="bred">'+delar(s,vald,p1,p2)+'</div>':'')+'</section>'+
+ '<div class="bred">'+graf(s,vald,dagar,lång,per==='dag'?a:dv)+'</div>'+(per==='dag'||dv||!jag.dagar?'':'<p class="dov bred">Tryck på en dag för att se bara den.</p>')+(dv?dagrad(s,vald,dv,per==='vecka'?'Visa hela veckan':'Visa hela månaden'):'')+mot(s,vald,p1,p2)+(jag.dagar?'<div class="bred">'+delar(s,vald,p1,p2)+'</div>':'')+'</section>'+
  '<section class="kort"><div><h2>Alla</h2><p class="dov">'+(per==='dag'?'Minst överst.':'Snitt per dag. Minst överst.')+' Tryck på någon för att jämföra.</p></div>'+(alla.length?'<ol class="b">'+alla.map((q,i)=>'<li class="r val"'+(q.namn===vald?' aria-current="true"':'')+'><button data-vem="'+x(q.namn)+'" aria-label="Visa '+x(q.namn)+'"></button>'+ring(q.namn,s.färger[q.namn]||0,!i&&alla.length>1)+'<div class="n"><span>'+(i+1)+'. '+x(q.namn)+(q.namn===s.jag?' (du)':'')+'</span><span>'+tid(q.snitt)+'</span></div><div class="s"><i style="width:'+Math.max(3,q.snitt/topp*100)+'%;background:'+FÄRG[s.färger[q.namn]||0]+'"></i></div>'+(per==='dag'?'':'<span class="dov">'+q.dagar+(q.dagar===1?' dag':' dagar')+', totalt '+tid(q.tot)+'</span>')+'</li>').join('')+'</ol>':'<p>Ingen har skickat in för den här perioden.</p>')+'</section>'}
 // 2. min egen översikt, överst på startsidan
 function minvecka(s){
  const g=D(s.idag,-1),dagar=[];for(let q=6;q>=0;q--)dagar.push(D(g,-q));const h=s.hist[s.jag]||{};if(!Object.keys(h).length)return '';
  const dv=dagar.includes(dagval)&&h[dagval]!=null?dagval:null,v=summa(s,s.jag,dagar[0],g),f=summa(s,s.jag,D(g,-13),D(g,-7)),d=v.dagar&&f.dagar?Math.round(v.snitt-f.snitt):null,sen=Object.keys(h).sort().pop();
  return '<div class="bred rutor"><p><span>'+(h[g]!=null?'I går':'Senast, '+dagnamn(sen))+'</span><b>'+tid(h[g]!=null?h[g]:h[sen])+'</b></p><p><span>Snitt 7 dagar</span><b>'+(v.dagar?tid(v.snitt):'Saknas')+'</b></p></div>'+(d===null||Math.abs(d)<3?'':'<p class="dov bred">'+tid(Math.abs(d))+(d>0?' mer':' mindre')+' per dag än veckan innan.</p>')+
- '<div class="bred">'+graf(s,s.jag,dagar,false,dv)+'</div>'+(dv?dagrad(s,s.jag,dv)+'<div class="bred">'+delar(s,s.jag,dv,dv)+'</div>':'<p class="dov bred">Tryck på en dag för att se vad tiden gick till.</p>')}
+ '<div class="bred">'+graf(s,s.jag,dagar,false,dv)+'</div>'+(dv?dagrad(s,s.jag,dv,'Dölj')+'<div class="bred">'+delar(s,s.jag,dv,dv)+'</div>':'<p class="dov bred">Tryck på en dag för att se vad tiden gick till.</p>')}
 const AUTO='<p>Knappen skickar din skärmtid av sig själv varje måndag klockan 05. Verkar den inte göra det: öppna Genvägar, håll fingret på Skarmknappen, välj Redigera och sedan Automation, och kolla att automationen är påslagen. Den frågar varje morgon, men skickar bara en gång i veckan. Du kan också skicka den nu:</p>';
 function ritaAdmin(s){
  M.innerHTML='<header><h1>Admin</h1><p>Bara du ser den här sidan.</p></header>'+
@@ -172,7 +172,7 @@ function hämtaAllt(){if(!KOD){M.innerHTML='<h1>Skärmkampen</h1><section class=
  .then(rita).catch(()=>{M.innerHTML='<h1>Skärmkampen</h1><section class="kort"><h2>Ingen kontakt</h2><p>Kolla att du har internet och försök igen.</p><button class="k" id="om">Försök igen</button></section>';document.getElementById('om').onclick=hämtaAllt})}
 hämtaAllt();
 // ny version av appen laddas av sig själv, även när telefonen har sparat den gamla
-const VERSION='3d2a9bde761a';
+const VERSION='4032d09dd02a';
 const kollaVersion=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[a-f0-9]{12}$/.test(v)&&v!==VERSION&&!location.search.includes(v))location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 kollaVersion();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')kollaVersion()});
