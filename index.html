@@ -1,5 +1,5 @@
 <!doctype html><html lang="sv"><head><meta charset="utf-8"><title>Skärmkampen</title><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="theme-color" content="#ffd034">
 <meta name="apple-mobile-web-app-title" content="Skärmkampen"><link rel="apple-touch-icon" sizes="180x180" href="icon.png"><link rel="icon" type="image/png" href="icon.png"><style>
 :root{--gul:#ffd034;--blk:#1d1a3d;--dov:#5a567c;--lin:#e6e3f0}
@@ -171,6 +171,11 @@ function hämtaAllt(){if(!KOD){M.innerHTML='<h1>Skärmkampen</h1><section class=
  (sparad?fråga('visa',sparad,'').then(s=>{if(s.typ==='spel'){KOD=sparad;history.replaceState(null,'','#k='+KOD);return s}return fråga('start',KOD)}):fråga('start',KOD))
  .then(rita).catch(()=>{M.innerHTML='<h1>Skärmkampen</h1><section class="kort"><h2>Ingen kontakt</h2><p>Kolla att du har internet och försök igen.</p><button class="k" id="om">Försök igen</button></section>';document.getElementById('om').onclick=hämtaAllt})}
 hämtaAllt();
+// ny version av appen laddas av sig själv, även när telefonen har sparat den gamla
+const VERSION='3d2a9bde761a';
+const kollaVersion=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[a-f0-9]{12}$/.test(v)&&v!==VERSION&&!location.search.includes(v))location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
+kollaVersion();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')kollaVersion()});
 addEventListener('hashchange',()=>location.reload());
 // när man kommer tillbaka från Genvägar hämtas ställningen på nytt
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&NU&&NU.typ==='spel'&&!M.querySelector('details[open]'))fråga('visa',KOD,'').then(s=>{if(s.typ==='spel')rita(s)}).catch(()=>{})});
