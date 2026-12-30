@@ -46,7 +46,23 @@ button.st{border:0;background:transparent;padding:0;font:inherit;font-size:12px;
 summary{font-weight:700;cursor:pointer;padding:6px 0}details[open] summary{margin-bottom:10px}
 .tk{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.35em;border:2px solid #1d1a3d}
 .prick{display:flex;gap:8px}.prick i{flex:1;height:8px;border-radius:4px;background:#e9b91f}.prick .på{background:var(--blk)}
-#pris h3,.pr h3{font-size:1em;margin:0}.pr{margin-top:14px;display:grid;gap:4px}.val{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.pr{display:grid;gap:6px}.pr+.pr{margin-top:20px}.pr h3{font-size:17px;font-weight:800;line-height:1.3}.valj{padding-left:20px;display:grid;gap:4px}
+/* listor med personer: samma luft runt om, markeringen ligger innanför kortets kant */
+ol.b{gap:4px;margin:0 -10px}.r.val{padding:14px 10px 12px;border-radius:16px}.r.val>button{inset:0;border-radius:16px}.r.val[aria-current]{background:#f0eefa}.r.val[aria-current]>button{box-shadow:inset 0 0 0 2px var(--blk)}
+.a svg{top:-12px;width:26px}
+ol.b{margin:-8px -10px -10px}.r.val{padding-top:16px}
+header h1+p{margin-top:6px}.jag .stor{margin:3px 0}
+.folk{margin:0 -16px;padding:3px 16px;scrollbar-width:none}.folk::-webkit-scrollbar{display:none}
+.kh{margin-bottom:12px}.kl{gap:14px}.kl li{align-items:center}.kl small{display:block;margin:0;text-align:right;line-height:1.2}.fk{margin-bottom:14px}
+.kort details>p+p,.kort details>p+.valj{margin-top:8px}.kort details form>p{margin-bottom:2px}.kort>details:only-child{margin:-10px 0}
+/* hopfällda rader: linje emellan, pil till höger */
+.kort details{border-top:1px solid var(--lin);margin:0}.kort>details:first-of-type{margin-top:0}.kort details+details{margin-top:-14px}
+.kort>details:first-child{border-top:0}
+.kort summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:0}.kort summary::-webkit-details-marker{display:none}
+.kort summary::after{content:"";width:9px;height:9px;flex:none;margin-right:4px;border:solid var(--dov);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg)}.kort details[open]>summary{margin:0}.kort details[open]>summary::after{transform:rotate(45deg)}
+.kort details[open]{padding-bottom:16px}.kort>details:last-child{margin-bottom:-10px}
+.kort>div>.dov,.kort>div>h2+p{margin-top:4px}.kort>div>.dov+h2{margin-top:2px}
+.kort>details:only-child{margin:-10px 0}.kl b{text-align:right}
 </style></head><body><main id="m"></main><script>
 window.FRAM=true;
 const API="https://script.google.com/macros/s/AKfycbyKW7laiFk4JDQMGxnSkt0B-E7QST8mzEqjoAgO0AuBY2Fh0AiVEz4c88auV26B0slA/exec?api=1";
@@ -135,12 +151,6 @@ function tips(s){
  if(bas<30&&!k)return ram('Fortsätt så här','<p>Du hade bara '+tid(v.snitt)+' om dagen. Inget att dra ner på.</p>');
  return ram((k?'<i class="tk" style="background:'+kfärg(k)+'"></i>Dra ner på '+x(k.toLowerCase()):'Dra ner lite på allt'),
   '<p>'+(k?'Du lade <b>'+tid(bas)+' om dagen</b> på det'+(Math.abs(ökat)<5?'.':', '+tid(Math.abs(ökat))+(ökat>0?' mer':' mindre')+' än veckan innan.'):'Du hade <b>'+tid(bas)+' om dagen</b>.')+' Med '+mindre+' min mindre om dagen sparar du '+tid(mindre*7)+' på en vecka.</p><p><b>Prova:</b> '+råd(k&&Object.hasOwn(TIPS,k)?TIPS[k]:ALLM)+'</p>')}
-// 2. min egen översikt, överst på startsidan
-function minvecka(s){
- const g=D(s.idag,-1),dagar=[];for(let q=6;q>=0;q--)dagar.push(D(g,-q));const h=s.hist[s.jag]||{};if(!Object.keys(h).length)return '';
- const dv=dagar.includes(dagval)&&h[dagval]!=null?dagval:null,v=summa(s,s.jag,dagar[0],g),f=summa(s,s.jag,D(g,-13),D(g,-7)),d=v.dagar&&f.dagar?Math.round(v.snitt-f.snitt):null,sen=Object.keys(h).sort().pop();
- return '<div class="bred rutor"><p><span>'+(h[g]!=null?'I går':'Senast, '+dagnamn(sen))+'</span><b>'+tid(h[g]!=null?h[g]:h[sen])+'</b></p><p><span>Snitt 7 dagar</span><b>'+(v.dagar?tid(v.snitt):'Saknas')+'</b></p></div>'+(d===null||Math.abs(d)<3?'':'<p class="dov bred">'+tid(Math.abs(d))+(d>0?' mer':' mindre')+' per dag än veckan innan.</p>')+
- '<div class="bred">'+graf(s,s.jag,dagar,false,dv)+'</div>'+(dv?dagrad(s,s.jag,dv,'Dölj')+'<div class="bred">'+delar(s,s.jag,dv,dv)+'</div>':'<p class="dov bred">Tryck på en dag för att se vad tiden gick till.</p>')}
 // Startguiden: en egen sida som man går igenom innan appen öppnas, och som går att göra om från sidan Knappen.
 let steg=+minns('steg')||0,hoppat=false,knappsida=false;
 const hemma=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
@@ -159,14 +169,27 @@ function ritaGuide(s,omg){
  (n===1&&!s.har?'<section class="kort"><p class="dov">Knappen kräver iOS 27. Fungerar den inte på din telefon kan du skriva in tiden själv i stället.</p><button class="k l" data-gammal="1">Jag har en äldre iPhone</button></section>':'')+
  (n<3&&(s.har||omg)?'<button class="k l" data-till="-1">'+(omg?'Avbryt':'Gör det senare')+'</button>':'')}
 // priset beror på om vinnaren och förloraren är vuxna eller barn
-const prisText=q=>q.val.length>1?'<p>Vinnaren får välja:</p><ul class="val">'+q.val.map(v=>'<li>'+x(v)+'</li>').join('')+'</ul>':'<p>'+x(q.val[0])+'</p>';
-const prisFör=(s,v,f)=>{const q=(s.priser||[]).find(q=>q.v===(s.roll||{})[v]&&q.f===(s.roll||{})[f]);return q?prisText(q):''};
+const prisText=q=>q.val.length>1?'<p>Vinnaren får välja:</p><ul class="valj">'+q.val.map(v=>'<li>'+x(v)+'</li>').join('')+'</ul>':'<p>'+x(q.val[0])+'</p>';
+const pris=(s,v,f)=>(s.priser||[]).find(q=>q.v===(s.roll||{})[v]&&q.f===(s.roll||{})[f]);
+const senastTxt=s=>s.senast?new Date(s.senast).toLocaleString('sv-SE',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Stockholm'}):'';
+// sidan Mer: hjälp och inställningar, allt hopfällt
+function mer(s,gammal){
+ const d=(rub,txt)=>'<details><summary>'+rub+'</summary>'+txt+'</details>',f=s.förra,fp=f&&pris(s,f.bäst.namn,f.sämst.namn);
+ return '<section class="kort"><div><h2>Knappen</h2>'+(senastTxt(s)?'<p class="dov">Skickade senast '+senastTxt(s)+'</p>':'')+'</div><button class="k l" data-knapp>'+(gammal?'Jag har en nyare iPhone':'Skicka nu eller gör om guiden')+'</button></section>'+
+ '<section class="kort"><h2>Tävlingen</h2>'+
+ (f?d('Resultat '+MÅN[f.månad-1],'<p><b>'+x(f.bäst.namn)+'</b> vann med '+tid(f.bäst.snitt)+' per dag. <b>'+x(f.sämst.namn)+'</b> hade mest, '+tid(f.sämst.snitt)+' per dag.</p>'+(fp?prisText(fp):'')):'')+
+ ((s.priser||[]).length?d('Priser',s.priser.map(q=>'<div class="pr"><h3>'+(q.v==='barn'?'Barn':'Vuxen')+' vinner, '+q.f+' förlorar</h3>'+prisText(q)+'</div>').join('')):'')+
+ d('Regler','<p>Minst skärmtid per dag vinner månaden. Mest förlorar. Du behöver minst 10 dagar för att räknas. Tävlingen börjar 1 januari 2027, och december är bara träning.</p>')+
+ d('Vilka appar räknas?','<p>'+(s.nej.length?'Räknas inte: '+x(s.nej.join(', '))+'. Allt annat räknas.':'Alla appar räknas.')+' Gäller lika för alla.</p>')+
+ (s.saknas.length?d('Har inte skickat in','<p>'+x(s.saknas.join(', '))+'</p>'):'')+'</section>'+
+ '<section class="kort"><h2>Om mig</h2>'+d('Vad sparas om mig?','<p>Ditt namn, din skärmtid per dag och vilka appar tiden gick till. I appen ser alla bara tid och kategorier. Den som sköter tävlingen kan se apparna i arket. Skriver du in tiden för hand sparas inga appar.</p>')+
+ d('Lämna kampen','<form data-g="lämna"><p>Ditt namn och all din skärmtid raderas.</p><button class="k l">Radera mig</button></form>')+'</section>'}
 function ritaKnapp(s){
- const när=s.senast?new Date(s.senast).toLocaleString('sv-SE',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Stockholm'}):'';
+ const när=senastTxt(s);
  M.innerHTML='<header><h1>Knappen</h1></header>'+
  (s.nyknapp?'<section class="kort"><div><h2>'+(när?'Skickade senast '+när:'Din knapp fungerar')+'</h2><p class="dov">Din skärmtid ska skickas av sig själv varje morgon klockan 05.</p></div>'+länk(s)+'</section>':'')+
  '<section class="kort"><h2>'+(s.nyknapp?'Strular det?':'Sätt igång knappen')+'</h2><p>'+(s.nyknapp?'Gå igenom startguiden igen, från början. Din sparade tid påverkas inte.':'Startguiden visar hur du gör, steg för steg. Det kräver iOS 27.')+'</p><button class="k l" data-omg>'+(s.nyknapp?'Gör om startguiden':'Öppna startguiden')+'</button></section>'+
- '<section class="kort"><details><summary>Skriv in tiden för hand</summary>'+handform('Skicka in','l')+'</details></section><button class="k" data-app>Tillbaka till appen</button>'}
+ '<section class="kort"><details><summary>Skriv in tiden för hand</summary>'+handform('Skicka in','l')+'</details></section><button class="k" data-app>Tillbaka</button>'}
 function ritaAdmin(s){
  M.innerHTML='<header><h1>Admin</h1><p>Bara du ser den här sidan.</p></header>'+
  (s.ark?'<section class="kort"><h2>Vilka appar räknas?</h2><p>Du kryssar i och ur appar i arket, i fliken Appar.</p><p class="dov">Räknas inte: '+x(s.nej.join(', ')||'inget')+'</p><a class="k" target="_top" href="'+x(s.ark)+'">Öppna arket</a></section>':'<section class="kort"><div><h2>Vilka appar räknas?</h2><p class="dov">Ikryssat räknas. Gäller lika för alla, från nästa gång någon skickar in.</p></div>'+(s.sparat?'<p role="status"><b>Sparat.</b></p>':'')+'<form data-g="appar">'+s.kat.map(a=>'<div class="kat"><label class="kr"><input type="checkbox"'+(a.räknas?' checked':'')+'>'+x(a.namn)+'</label><details><summary>Appar ('+a.appar.length+')</summary><label>Appar i '+x(a.namn)+'<textarea rows="4" autocapitalize="off" data-namn="'+x(a.namn)+'">'+x(a.appar.join(', '))+'</textarea></label></details></div>').join('')+'<details><summary>Ny kategori</summary><div class="kat"><label>Namn<input name="nykat" maxlength="40"></label><label>Appar<textarea name="nyapp" rows="3" autocapitalize="off"></textarea></label><label class="kr"><input type="checkbox" name="nyr" checked>Ska räknas</label></div></details><p class="dov">Komma mellan apparna, med samma namn som i Skärmtid. Tömmer du en kategori tas den bort. Appar som inte finns i någon kategori räknas.</p><button class="k">Spara</button></form></section>')+
@@ -179,40 +202,36 @@ function rita(s){NU=s;
  if(s.typ==='hejdå')return M.innerHTML='<section class="kort"><h2>Du är borttagen</h2><p>All din data är raderad.</p></section>';
  if(s.nyKod){KOD=s.nyKod;minns('kod',KOD);if(window.FRAM)history.replaceState(null,'','#k='+KOD)}
  if(s.typ==='med')return M.innerHTML='<h1>Skärmkampen</h1><section class="kort"><h2>Minst skärmtid vinner. Mest skärmtid bjuder.</h2><p>Skriv ditt namn så är du med. Inget konto och inget lösenord.</p><form data-g="med"><label>Namn<input name="v" maxlength="20" required autocomplete="given-name"></label>'+(s.fel?'<p role="alert"><b>'+x(s.fel)+'</b></p>':'')+'<button class="k">Jag är med</button></form><p class="dov">Familjen ser ditt namn, dina timmar per dag och vilka slags appar tiden går till, till exempel spel eller sociala medier. Vilka appar du använder och hur länge sparas i tävlingens ark, så att de kan sorteras i rätt kategori. De visas inte här, men den som sköter tävlingen kan se dem.</p></section>';
- const L=s.lista,p=L.findIndex(a=>a.namn===s.jag),topp=Math.max(1,...L.map(a=>a.snitt));
+ const L=s.lista,topp=Math.max(1,...L.map(a=>a.snitt));
  const gammal=!s.har&&(s.hand||!!minns('gammal')),formen=handform('Skicka in min tid','g');
  // startguiden visas tills den nya knappen har skickat, eller när någon gör om den
  const omg=+minns('omg')||0,framme=omg?(s.senast||0)>=omg:s.nyknapp;
  if(framme&&(steg===1||steg===2)){sättSteg(3);väntar=0}
  if(omg||steg>2||(!s.nyknapp&&!gammal&&!hoppat)){if(!steg)sättSteg(1);return ritaGuide(s,omg)}
  if(knappsida)return ritaKnapp(s);
- if(gammal&&p<0)return M.innerHTML='<h1>Hej '+x(s.jag)+'</h1><section class="kort jag"><div class="bred"><p class="stor">Skriv in din skärmtid</p><p class="dov">Gör det en gång i veckan, gärna på måndagar.</p></div><div class="bred">'+formen+'</div></section><button class="k l" data-gammal="">Jag har en nyare iPhone</button>';
+ if(gammal&&!L.some(a=>a.namn===s.jag))return M.innerHTML='<h1>Hej '+x(s.jag)+'</h1><section class="kort jag"><div class="bred"><p class="stor">Skriv in din skärmtid</p><p class="dov">Gör det en gång i veckan, gärna på måndagar.</p></div><div class="bred">'+formen+'</div></section><button class="k l" data-gammal="">Jag har en nyare iPhone</button>';
  let h='<header><h1>Skärmkampen</h1><p><b>'+MÅN[s.månad-1][0].toUpperCase()+MÅN[s.månad-1].slice(1)+'</b>, '+(s.träning?'träningsperiod':s.kvar?s.kvar+(s.kvar===1?' dag':' dagar')+' kvar':'sista dagen')+'</p></header>';
- if(Object.keys(s.hist).length)h+='<div class="flikar"><button data-flik="kamp" aria-pressed="'+(flik==='kamp')+'">Tävlingen</button><button data-flik="stat" aria-pressed="'+(flik==='stat')+'">Statistik</button></div>';
- if(flik==='stat')return M.innerHTML=h+statistik(s);
- h+='<section class="kort jag">'+(p>=0?placering(p+1,L.length)+'<div><p class="dov">'+x(s.jag)+', plats '+(p+1)+' av '+L.length+'</p><p class="stor">'+tid(L[p].snitt)+'</p><p class="dov">per dag i '+MÅN[s.månad-1]+'</p></div><p class="mal bred">'+mål(L,p)+'</p>':'<div class="bred"><p class="stor">Ny månad, ny chans</p><p class="dov">Placeringen kommer när månadens första tider har skickats.</p></div>')+minvecka(s)+(gammal?'<div class="bred">'+formen+'</div>':'')+'</section>';
- h+=tips(s);
- if(s.träning)h+='<section class="kort"><h2>Vi tränar till och med 31 december</h2><p>Testa allt i lugn och ro. Ingen vinner och ingen bjuder i december. Den 1 januari börjar det på riktigt'+(s.träning===1?', alltså i morgon.':', om '+s.träning+' dagar.')+'</p></section>';
- if(s.förra)h+='<section class="kort"><h2>'+x(s.förra.bäst.namn)+' vann '+MÅN[s.förra.månad-1]+'</h2><p>'+tid(s.förra.bäst.snitt)+' per dag. '+x(s.förra.sämst.namn)+' hade mest, '+tid(s.förra.sämst.snitt)+' per dag.</p>'+(prisFör(s,s.förra.bäst.namn,s.förra.sämst.namn)||'<p>'+x(s.förra.sämst.namn)+' står för priset.</p>')+'</section>';
- const nej=s.nej;
- const apparna='<section class="kort"><div><h2>Vilka appar räknas?</h2><p class="dov">'+(nej.length?'Räknas inte: '+x(nej.join(', '))+'. Allt annat räknas.':'Alla appar räknas.')+' Gäller lika för alla.</p></div>'+'</section>';
-
- h+='<section class="kort"><div><h2>Ställningen</h2><p class="dov">Snitt per dag. Minst överst.</p></div>'+(L.length?'<ol class="b">'+L.map((a,i)=>'<li class="r val"><button data-vem="'+x(a.namn)+'" aria-label="Visa '+x(a.namn)+'"></button>'+ring(a.namn,a.färg,!i)+'<div class="n"><span>'+(i+1)+'. '+x(a.namn)+(i===p?' (du)':'')+'</span><span>'+tid(a.snitt)+'</span></div><div class="s"><i style="width:'+Math.max(3,a.snitt/topp*100)+'%;background:'+FÄRG[a.färg]+'"></i></div><span class="dov">'+(a.trend===null?a.dagar+(a.dagar===1?' dag':' dagar')+' inskickade':Math.abs(a.trend)<3?'Samma som förra veckan':tid(Math.abs(a.trend))+(a.trend>0?' mer':' mindre')+' än förra veckan')+'</span></li>').join('')+'</ol>':'<p>Ingen har skickat in än. Bli först.</p>')+(s.saknas.length?'<p class="dov">Har inte skickat in: '+x(s.saknas.join(', '))+'</p>':'')+'</section>';
- if((s.priser||[]).length){const ok=s.lista.filter(q=>q.dagar>=10),L=ok.length>1?ok:s.lista,a=L[0],b=L[L.length-1],p2=L.length>1?prisFör(s,a.namn,b.namn):'';
-  h+='<section class="kort" id="pris"><h2>Priset</h2>'+(p2?'<p>'+(s.träning?'Under träningen delas inga priser ut. Hade det gällt nu:':'Om månaden slutade nu:')+' <b>'+x(a.namn)+'</b> vinner och <b>'+x(b.namn)+'</b> förlorar.</p>'+p2:'<p>Priset beror på vem som vinner och vem som förlorar.</p>')+'<details><summary>Alla priser</summary>'+s.priser.map(q=>'<div class="pr"><h3>'+(q.v==='barn'?'Barn':'Vuxen')+' vinner, '+q.f+' förlorar</h3>'+prisText(q)+'</div>').join('')+'</details></section>'}
- else h+='<section class="kort"><h2>'+(s.pris?'Förloraren bjuder på: '+x(s.pris):'Priset är inte bestämt än')+'</h2><p class="dov">Den med mest skärmtid när månaden är slut bjuder.</p></section>';
- h+=apparna;
- h+='<section class="kort"><h2>Hjälp</h2><button class="k l" data-knapp>'+(gammal?'Jag har en nyare iPhone':'Knappen: skicka nu eller gör om guiden')+'</button><details><summary>Regler</summary><p>Lägst snitt per dag vinner månaden. Högst snitt bjuder. Tävlingen börjar 1 januari 2027, och december är bara träning. Du behöver minst 10 dagar för att räknas. Knappen skickar de senaste 28 dagarna, så det gör inget om du missar en vecka.</p>'+''+'</details><details><summary>Vad sparas om mig?</summary><p>Ditt namn, din skärmtid per dag och vilka appar tiden gick till. I appen ser alla bara tid och kategorier. Den som sköter tävlingen kan se apparna i arket. Skriver du in tiden för hand sparas inga appar.</p></details><details><summary>Lämna kampen</summary><form data-g="lämna"><p>Ditt namn och all din skärmtid raderas.</p><button class="k l">Radera mig</button></form></details></section>';
+ h+='<nav class="flikar tre" aria-label="Sidor">'+[['kamp','Hem'],['stat','Statistik'],['mer','Mer']].map(q=>'<button data-flik="'+q[0]+'" aria-pressed="'+(flik===q[0])+'">'+q[1]+'</button>').join('')+'</nav>';
+ if(flik==='stat')return M.innerHTML=h+(Object.keys(s.hist).length?statistik(s)+(!vem||vem===s.jag?tips(s):''):'<section class="kort"><p>Statistiken visas när någon har skickat in.</p></section>');
+ if(flik==='mer')return M.innerHTML=h+mer(s,gammal);
+ // hem: min plats, ställningen och priset. Den som har färre än 10 dagar står sist, utan plats, när minst två andra räknas.
+ const ok=L.filter(a=>a.dagar>=10),E=ok.length>1?ok:L,rest=L.filter(a=>!E.includes(a)),p=E.findIndex(a=>a.namn===s.jag),jagR=rest.find(a=>a.namn===s.jag);
+ h+='<section class="kort jag">'+(p>=0?placering(p+1,E.length)+'<div><p class="dov">Plats '+(p+1)+' av '+E.length+'</p><p class="stor">'+tid(E[p].snitt)+'</p><p class="dov">per dag i '+MÅN[s.månad-1]+'</p></div>':jagR?'<div class="bred"><p class="stor">'+tid(jagR.snitt)+'</p><p class="dov">per dag. Du får en plats efter 10 dagar, du har '+jagR.dagar+'.</p></div>':'<div class="bred"><p class="stor">Ny månad, ny chans</p><p class="dov">Din plats visas när din första tid har kommit in.</p></div>')+'</section>';
+ const rad=(a,i)=>'<li class="r val"><button data-vem="'+x(a.namn)+'" aria-label="Visa '+x(a.namn)+'"></button>'+ring(a.namn,a.färg,i===0)+'<div class="n"><span>'+(i<0?'':(i+1)+'. ')+x(a.namn)+'</span><span>'+tid(a.snitt)+'</span></div>'+(i<0?'<span class="dov">'+a.dagar+' av 10 dagar</span>':'<div class="s"><i style="width:'+Math.max(3,a.snitt/topp*100)+'%;background:'+FÄRG[a.färg]+'"></i></div>')+'</li>';
+ h+='<section class="kort"><h2>Ställningen</h2>'+(L.length?'<ol class="b">'+E.map(rad).join('')+rest.map(a=>rad(a,-1)).join('')+'</ol>':'<p>Ingen har skickat in än.</p>')+'</section>';
+ const ny=s.förra&&+s.idag.slice(8)<=7,a=ny?s.förra.bäst:E[0],b=ny?s.förra.sämst:E[E.length-1],q=E.length>1||ny?pris(s,a.namn,b.namn):null;
+ if(q)h+='<section class="kort" id="pris"><div><p class="dov">'+(ny?'Priset för '+MÅN[s.förra.månad-1]:s.träning?'Priset, från 1 januari':'Priset just nu')+'</p><h2>'+x(q.kort||q.val.join(' eller '))+'</h2></div><p>'+(ny?'<b>'+x(a.namn)+'</b> vann, <b>'+x(b.namn)+'</b> förlorade.':'<b>'+x(a.namn)+'</b> leder, <b>'+x(b.namn)+'</b> ligger sist.')+'</p></section>';
+ if(gammal)h+='<section class="kort">'+formen+'</section>';
  M.innerHTML=h}
 M.addEventListener('click',e=>{const q=e.target.closest('[data-flik],[data-per],[data-skift],[data-vem],[data-dag]');
- if(q&&!q.disabled){if(q.dataset.dag){const d=q.dataset.dag;if(flik==='stat'&&per==='dag'){skift=Math.round((Date.parse(D(NU.idag,-1))-Date.parse(d))/864e5)}else dagval=dagval===d?null:d;rita(NU);const n=M.querySelector('.st[data-dag="'+d+'"]');if(n)n.focus({preventScroll:true});return}if(q.dataset.vem){vem=q.dataset.vem;flik='stat';rita(NU);return scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}if(q.dataset.flik){flik=q.dataset.flik;vem=null;dagval=null}if(q.dataset.per){per=q.dataset.per;skift=0;dagval=null}if(q.dataset.skift)dagval=null,skift=Math.max(0,skift+ +q.dataset.skift);return rita(NU)}
+ if(q&&!q.disabled){if(q.dataset.dag){const d=q.dataset.dag;if(flik==='stat'&&per==='dag'){skift=Math.round((Date.parse(D(NU.idag,-1))-Date.parse(d))/864e5)}else dagval=dagval===d?null:d;rita(NU);const n=M.querySelector('.st[data-dag="'+d+'"]');if(n)n.focus({preventScroll:true});return}if(q.dataset.vem){vem=q.dataset.vem;flik='stat';rita(NU);return scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}if(q.dataset.flik){flik=q.dataset.flik;vem=null;dagval=null;rita(NU);return scrollTo(0,0)}if(q.dataset.per){per=q.dataset.per;skift=0;dagval=null}if(q.dataset.skift)dagval=null,skift=Math.max(0,skift+ +q.dataset.skift);return rita(NU)}
  const o=e.target.closest('[data-gammal]');if(o){minns('gammal',o.dataset.gammal);minns('omg','');sättSteg(0);return rita(NU)}
  const upp=()=>{rita(NU);scrollTo(0,0)};
  if(e.target.closest('[data-knapp]')){knappsida=true;return upp()}
  if(e.target.closest('[data-app]')){knappsida=false;return upp()}
  if(e.target.closest('[data-omg]')){minns('gammal','');minns('omg',String((NU.senast||0)+1));väntar=0;sättSteg(1);return upp()}
  const a=e.target.closest('[data-till]');
- if(a){const n=+a.dataset.till;väntar=0;if(n<1||(n===4&&hemma())){sättSteg(0);minns('omg','');hoppat=n<0;knappsida=false}else sättSteg(n);return upp()}
+ if(a){const n=+a.dataset.till;väntar=0;if(n<1||(n===4&&hemma())){sättSteg(0);minns('omg','');hoppat=n<0;knappsida=false;flik='kamp'}else sättSteg(n);return upp()}
  if(e.target.closest('[data-kor]')&&steg===2){const igång=väntar&&Date.now()-väntar<12e4;väntar=Date.now();setTimeout(()=>rita(NU),600);if(!igång)setTimeout(kollaNy,3000)}});
 // efter trycket på nya knappen kollar appen själv när tiden har kommit in
 function kollaNy(){if(!väntar||!NU||steg!==2)return;
@@ -229,7 +248,7 @@ function hämtaAllt(){if(!KOD){M.innerHTML='<h1>Skärmkampen</h1><section class=
  .then(rita).catch(()=>{M.innerHTML='<h1>Skärmkampen</h1><section class="kort"><h2>Ingen kontakt</h2><p>Kolla att du har internet och försök igen.</p><button class="k" id="om">Försök igen</button></section>';document.getElementById('om').onclick=hämtaAllt})}
 hämtaAllt();
 // ny version av appen laddas av sig själv, även när telefonen har sparat den gamla
-const VERSION='1c7fead6dc28';
+const VERSION='02e42a51cd0a';
 const kollaVersion=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[a-f0-9]{12}$/.test(v)&&v!==VERSION&&!location.search.includes(v))location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 kollaVersion();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')kollaVersion()});
