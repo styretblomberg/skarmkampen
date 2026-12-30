@@ -69,7 +69,7 @@ function mål(L,p){
  const över=L[p-1],d=Math.max(1,Math.ceil(j.snitt-över.snitt+.5));
  return 'Att jobba på: du behöver komma ner <b>'+tid(d)+' per dag</b> i snitt för att gå om '+x(över.namn)+'.'}
 let NU,flik='kamp',per='dag',skift=0,vem=null;
-const KF={'Sociala medier':'#ff6b6b','Meddelanden':'#4dabf7','Film och tv':'#ffd034','Spel':'#69db7c','Nyheter':'#ffa94d','Webbläsare':'#b197fc','Musik och podd':'#f783ac','Böcker':'#38d9a9','Kartor':'#a9e34b','Telefon och FaceTime':'#66d9e8','Mail':'#e599f7','BankID och Swish':'#d8f5a2','Jobbappar':'#748ffc','Kamera':'#ffc9c9','Övrigt':'#a5a2c6'};
+const KF={'Sociala medier':'#ff6b6b','Meddelanden':'#4dabf7','Film och tv':'#ffd034','Spel':'#69db7c','Nyheter':'#ffa94d','Webbläsare':'#b197fc','Musik och podd':'#f783ac','Böcker':'#38d9a9','Kartor':'#a9e34b','Telefon och FaceTime':'#66d9e8','Mail':'#e599f7','BankID och Swish':'#d8f5a2','Jobbappar':'#748ffc','Kamera':'#ffc9c9','Shopping':'#ff922b','Träning':'#20c997','AI':'#cc5de8','Verktyg':'#ced4da','Övrigt':'#a5a2c6'};
 const RES=['#ffe066','#ff922b','#20c997','#cc5de8','#5c7cfa'];
 const kfärg=k=>Object.hasOwn(KF,k)?KF[k]:RES[[...k].reduce((p,c)=>p+c.charCodeAt(0),0)%RES.length];
 const VD=['mån','tis','ons','tors','fre','lör','sön'];
@@ -128,7 +128,7 @@ function tips(s){
  if(summa(s,n,a,D(a,6)).dagar<4)a=D(a,-7); // förra veckan har inte kommit in än
  const v=summa(s,n,a,D(a,6));if(v.dagar<4)return '';
  const nr=Math.round(Date.parse(m0)/6048e5),råd=l=>l[nr%l.length],K=katsnitt(s,n,a,D(a,6)),F=katsnitt(s,n,D(a,-7),D(a,-1));
- const k=K&&Object.keys(K).filter(q=>q!=='Övrigt'&&K[q]>=10).sort((p,q)=>K[q]-K[p])[0],bas=k?K[k]:v.snitt;
+ const k=K&&Object.keys(K).filter(q=>!['Övrigt','Verktyg','Träning'].includes(q)&&K[q]>=10).sort((p,q)=>K[q]-K[p])[0],bas=k?K[k]:v.snitt;
  const mindre=Math.min(30,Math.max(5,Math.round(bas*.2/5)*5)),ökat=k&&F?Math.round(bas-(F[k]||0)):0;
  const ram=(rub,txt)=>'<section class="kort" id="tips"><div><p class="dov">Veckans tips till dig</p><h2>'+rub+'</h2></div>'+txt+'<p class="dov">Bygger på vecka '+vecka(a)+'. Bara du ser tipset.</p></section>';
  if(bas<30&&!k)return ram('Fortsätt så här','<p>Du hade bara '+tid(v.snitt)+' om dagen. Inget att dra ner på.</p>');
@@ -223,7 +223,7 @@ function hämtaAllt(){if(!KOD){M.innerHTML='<h1>Skärmkampen</h1><section class=
  .then(rita).catch(()=>{M.innerHTML='<h1>Skärmkampen</h1><section class="kort"><h2>Ingen kontakt</h2><p>Kolla att du har internet och försök igen.</p><button class="k" id="om">Försök igen</button></section>';document.getElementById('om').onclick=hämtaAllt})}
 hämtaAllt();
 // ny version av appen laddas av sig själv, även när telefonen har sparat den gamla
-const VERSION='28fcd30d7e03';
+const VERSION='fe705e9decbc';
 const kollaVersion=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[a-f0-9]{12}$/.test(v)&&v!==VERSION&&!location.search.includes(v))location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 kollaVersion();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')kollaVersion()});
