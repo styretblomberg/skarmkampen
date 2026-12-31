@@ -26,7 +26,7 @@ input,textarea{width:100%;font:inherit;font-size:18px;padding:14px;border:2px so
 form{display:grid;gap:12px}label{font-weight:700;display:grid;gap:6px}.tva{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 ol.steg{padding-left:24px;display:grid;gap:14px}ol.steg li::marker{font-weight:900}ol.steg .k{margin-top:10px}
 .kat{display:grid;gap:4px}.kat details{padding-left:38px}.kat summary{font-size:15px;font-weight:600;color:var(--dov);min-height:36px}
-.flikar{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#e9b91f;border-radius:16px;padding:4px}.flikar.tre{grid-template-columns:repeat(3,1fr)}
+.flikar{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#e9b91f;border-radius:16px;padding:4px}.flikar.tre{grid-template-columns:repeat(3,1fr)}.flikar.fyra{grid-template-columns:repeat(4,auto)}.flikar.fyra button{font-size:15px;padding:0 4px;position:relative}.prickn::after{content:"";position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:#e03131}
 .flikar button{border:0;border-radius:12px;min-height:44px;background:transparent;color:var(--blk);font:inherit;font-weight:800;cursor:pointer}.flikar button[aria-pressed=true]{background:var(--blk);color:#fff}
 .bl{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;text-align:center}.bl button{height:48px;border:0;border-radius:50%;background:transparent;color:var(--blk);font:900 34px/1 system-ui;cursor:pointer}.bl button:disabled{opacity:.25}
 .graf{display:flex;align-items:flex-end;gap:6px}.graf.lang{gap:2px}.st{flex:1 1 0;min-width:0;text-align:center;font-size:12px;color:#c9c5e8}.st i{display:block;background:var(--gul);border-radius:5px 5px 0 0}.st span{display:block;white-space:nowrap}.st .e{padding-top:4px;height:22px}.st .v{color:#fff;font-weight:700}.svag i{background:#6a64a3}.lang .e{overflow:visible}
@@ -62,6 +62,7 @@ header h1+p{margin-top:6px}.jag .stor{margin:3px 0}
 .kort summary::after{content:"";width:9px;height:9px;flex:none;margin-right:4px;border:solid var(--dov);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg)}.kort details[open]>summary{margin:0}.kort details[open]>summary::after{transform:rotate(45deg)}
 .kort details[open]{padding-bottom:16px}.kort>details:last-child{margin-bottom:-10px}
 .kort>div>.dov,.kort>div>h2+p{margin-top:4px}.kort>div>.dov+h2{margin-top:2px}
+.märke{background:#fff3bf;border-radius:12px;padding:10px 14px;font-weight:700}.märke.klar{background:#d3f9d8}.vinst .pr{gap:10px}
 .kort>details:only-child{margin:-10px 0}.kl b{text-align:right}
 </style></head><body><main id="m"></main><script>
 window.FRAM=true;
@@ -85,7 +86,7 @@ function mål(L,p){
  if(!p){return 'Du leder med <b>'+tid(L[1].snitt-j.snitt)+' per dag</b>. Håll i det, '+x(L[1].namn)+' är närmast.'}
  const över=L[p-1],d=Math.max(1,Math.ceil(j.snitt-över.snitt+.5));
  return 'Att jobba på: du behöver komma ner <b>'+tid(d)+' per dag</b> i snitt för att gå om '+x(över.namn)+'.'}
-let NU,flik='kamp',per='dag',skift=0,vem=null;
+let NU,ändra='',flik='kamp',per='dag',skift=0,vem=null;
 const KF={'Sociala medier':'#ff6b6b','Meddelanden':'#4dabf7','Film och tv':'#ffd034','Spel':'#69db7c','Nyheter':'#ffa94d','Webbläsare':'#b197fc','Musik och podd':'#f783ac','Böcker':'#38d9a9','Kartor':'#a9e34b','Telefon och FaceTime':'#66d9e8','Mail':'#e599f7','BankID och Swish':'#d8f5a2','Jobbappar':'#748ffc','Kamera':'#ffc9c9','Shopping':'#ff922b','Träning':'#20c997','AI':'#cc5de8','Verktyg':'#ced4da','Övrigt':'#a5a2c6'};
 const RES=['#ffe066','#ff922b','#20c997','#cc5de8','#5c7cfa'];
 const kfärg=k=>Object.hasOwn(KF,k)?KF[k]:RES[[...k].reduce((p,c)=>p+c.charCodeAt(0),0)%RES.length];
@@ -172,14 +173,26 @@ function ritaGuide(s,omg){
 const prisText=q=>q.val.length>1?'<p>Vinnaren får välja:</p><ul class="valj">'+q.val.map(v=>'<li>'+x(v)+'</li>').join('')+'</ul>':'<p>'+x(q.val[0])+'</p>';
 const pris=(s,v,f)=>(s.priser||[]).find(q=>q.v===(s.roll||{})[v]&&q.f===(s.roll||{})[f]);
 const senastTxt=s=>s.senast?new Date(s.senast).toLocaleString('sv-SE',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Stockholm'}):'';
+// sidan Vinster: vem som vann, vilket pris, och om vinnaren har fått det
+const datum=d=>+d.slice(8)+' '+MÅN[+d.slice(5,7)-1];
+const attGöra=s=>(s.vinster||[]).some(w=>w.v===s.jag&&!w.mott);
+const status=(s,w)=>w.mott?'Priset mottaget '+datum(w.mott)+'.':w.val.length>1&&!w.valt?(w.v===s.jag?'Du får välja pris.':x(w.v)+' ska välja pris.'):(w.v===s.jag?'Du väntar på ditt pris.':x(w.v)+' väntar på priset.');
+function vinster(s){
+ const W=s.vinster||[];
+ return '<section class="kort"><div><p class="dov">Nästa vinnare utses</p><h2>Söndag '+datum(s.delas)+' klockan 18</h2></div></section>'+
+ W.map(w=>{const min=w.v===s.jag,välj=w.val.length>1&&!w.mott&&(!w.valt||ändra===w.id);
+  return '<section class="kort vinst"><div><p class="dov">'+MÅN[w.månad-1][0].toUpperCase()+MÅN[w.månad-1].slice(1)+' '+w.år+'</p><h2>'+(min?'Du vann':x(w.v)+' vann')+'</h2><p class="dov">'+tid(w.vs)+' per dag. '+(w.f===s.jag?'Du':x(w.f))+' förlorade med '+tid(w.fs)+'.</p></div>'+
+  (min&&välj?'<div class="pr"><h3>Välj ditt pris</h3>'+w.val.map((v,i)=>'<button class="k l" data-valt="'+i+'" data-id="'+w.id+'">'+x(v)+'</button>').join('')+'</div>':w.valt?'<p><b>Pris:</b> '+x(w.valt)+'</p>':w.val.length?'<div><p><b>Väljer mellan:</b></p><ul class="valj">'+w.val.map(v=>'<li>'+x(v)+'</li>').join('')+'</ul></div>':'')+
+  '<p class="märke'+(w.mott?' klar':'')+'">'+status(s,w)+'</p>'+
+  (min&&!välj?(w.mott?'<button class="k l" data-mott="0" data-id="'+w.id+'">Ångra</button>':'<button class="k" data-mott="1" data-id="'+w.id+'">Jag har fått priset</button>'+(w.val.length>1?'<button class="k l" data-andra="'+w.id+'">Byt pris</button>':'')):'')+'</section>'}).join('')+
+ (W.length?'':'<section class="kort"><p>Inga vinster än. Vinnaren syns här och bekräftar när priset är mottaget.</p></section>')}
 // sidan Mer: hjälp och inställningar, allt hopfällt
 function mer(s,gammal){
- const d=(rub,txt)=>'<details><summary>'+rub+'</summary>'+txt+'</details>',f=s.förra,fp=f&&pris(s,f.bäst.namn,f.sämst.namn);
+ const d=(rub,txt)=>'<details><summary>'+rub+'</summary>'+txt+'</details>';
  return '<section class="kort"><div><h2>Knappen</h2>'+(senastTxt(s)?'<p class="dov">Skickade senast '+senastTxt(s)+'</p>':'')+'</div><button class="k l" data-knapp>'+(gammal?'Jag har en nyare iPhone':'Skicka nu eller gör om guiden')+'</button></section>'+
  '<section class="kort"><h2>Tävlingen</h2>'+
- (f?d('Resultat '+MÅN[f.månad-1],'<p><b>'+x(f.bäst.namn)+'</b> vann med '+tid(f.bäst.snitt)+' per dag. <b>'+x(f.sämst.namn)+'</b> hade mest, '+tid(f.sämst.snitt)+' per dag.</p>'+(fp?prisText(fp):'')):'')+
  ((s.priser||[]).length?d('Priser',s.priser.map(q=>'<div class="pr"><h3>'+(q.v==='barn'?'Barn':'Vuxen')+' vinner, '+q.f+' förlorar</h3>'+prisText(q)+'</div>').join('')):'')+
- d('Regler','<p>Minst skärmtid per dag vinner månaden. Mest förlorar. Du behöver minst 10 dagar för att räknas. Tävlingen börjar 1 januari 2027, och december är bara träning.</p>')+
+ d('Regler','<p>Minst skärmtid per dag vinner månaden. Mest förlorar. Du behöver minst 10 dagar för att räknas.</p><p>Vinnaren utses sista söndagen i månaden klockan 18. Då räknas tiden till och med lördagen, och söndagen hör till nästa månad. Priser som gäller en vecka börjar på måndagen.</p><p>Tävlingen börjar 1 januari 2027.</p>')+
  d('Vilka appar räknas?','<p>'+(s.nej.length?'Räknas inte: '+x(s.nej.join(', '))+'. Allt annat räknas.':'Alla appar räknas.')+' Gäller lika för alla.</p>')+
  (s.saknas.length?d('Har inte skickat in','<p>'+x(s.saknas.join(', '))+'</p>'):'')+'</section>'+
  '<section class="kort"><h2>Om mig</h2>'+d('Vad sparas om mig?','<p>Ditt namn, din skärmtid per dag och vilka appar tiden gick till. I appen ser alla bara tid och kategorier. Den som sköter tävlingen kan se apparna i arket. Skriver du in tiden för hand sparas inga appar.</p>')+
@@ -210,23 +223,29 @@ function rita(s){NU=s;
  if(omg||steg>2||(!s.nyknapp&&!gammal&&!hoppat)){if(!steg)sättSteg(1);return ritaGuide(s,omg)}
  if(knappsida)return ritaKnapp(s);
  if(gammal&&!L.some(a=>a.namn===s.jag))return M.innerHTML='<h1>Hej '+x(s.jag)+'</h1><section class="kort jag"><div class="bred"><p class="stor">Skriv in din skärmtid</p><p class="dov">Gör det en gång i veckan, gärna på måndagar.</p></div><div class="bred">'+formen+'</div></section><button class="k l" data-gammal="">Jag har en nyare iPhone</button>';
- let h='<header><h1>Skärmkampen</h1><p><b>'+MÅN[s.månad-1][0].toUpperCase()+MÅN[s.månad-1].slice(1)+'</b>, '+(s.träning?'träningsperiod':s.kvar?s.kvar+(s.kvar===1?' dag':' dagar')+' kvar':'sista dagen')+'</p></header>';
- h+='<nav class="flikar tre" aria-label="Sidor">'+[['kamp','Hem'],['stat','Statistik'],['mer','Mer']].map(q=>'<button data-flik="'+q[0]+'" aria-pressed="'+(flik===q[0])+'">'+q[1]+'</button>').join('')+'</nav>';
+ let h='<header><h1>Skärmkampen</h1><p><b>'+MÅN[s.månad-1][0].toUpperCase()+MÅN[s.månad-1].slice(1)+'</b>, '+(s.träning?'träningsperiod':s.kvar?s.kvar+(s.kvar===1?' dag':' dagar')+' kvar':'avgörs i kväll klockan 18')+'</p></header>';
+ h+='<nav class="flikar fyra" aria-label="Sidor">'+[['kamp','Hem'],['stat','Statistik'],['vinst','Vinster'],['mer','Mer']].map(q=>'<button data-flik="'+q[0]+'"'+(q[0]==='vinst'&&attGöra(s)?' class="prickn"':'')+' aria-pressed="'+(flik===q[0])+'">'+q[1]+'</button>').join('')+'</nav>';
  if(flik==='stat')return M.innerHTML=h+(Object.keys(s.hist).length?statistik(s)+(!vem||vem===s.jag?tips(s):''):'<section class="kort"><p>Statistiken visas när någon har skickat in.</p></section>');
+ if(flik==='vinst')return M.innerHTML=h+vinster(s);
  if(flik==='mer')return M.innerHTML=h+mer(s,gammal);
  // hem: min plats, ställningen och priset. Den som har färre än 10 dagar står sist, utan plats, när minst två andra räknas.
  const ok=L.filter(a=>a.dagar>=10),E=ok.length>1?ok:L,rest=L.filter(a=>!E.includes(a)),p=E.findIndex(a=>a.namn===s.jag),jagR=rest.find(a=>a.namn===s.jag);
  h+='<section class="kort jag">'+(p>=0?placering(p+1,E.length)+'<div><p class="dov">Plats '+(p+1)+' av '+E.length+'</p><p class="stor">'+tid(E[p].snitt)+'</p><p class="dov">per dag i '+MÅN[s.månad-1]+'</p></div>':jagR?'<div class="bred"><p class="stor">'+tid(jagR.snitt)+'</p><p class="dov">per dag. Du får en plats efter 10 dagar, du har '+jagR.dagar+'.</p></div>':'<div class="bred"><p class="stor">Ny månad, ny chans</p><p class="dov">Din plats visas när din första tid har kommit in.</p></div>')+'</section>';
  const rad=(a,i)=>'<li class="r val"><button data-vem="'+x(a.namn)+'" aria-label="Visa '+x(a.namn)+'"></button>'+ring(a.namn,a.färg,i===0)+'<div class="n"><span>'+(i<0?'':(i+1)+'. ')+x(a.namn)+'</span><span>'+tid(a.snitt)+'</span></div>'+(i<0?'<span class="dov">Räknas från 10 dagar, har '+a.dagar+'</span>':'<div class="s"><i style="width:'+Math.max(3,a.snitt/topp*100)+'%;background:'+FÄRG[a.färg]+'"></i></div>')+'</li>';
  h+='<section class="kort"><h2>Ställningen</h2>'+(L.length?'<ol class="b">'+E.map(rad).join('')+rest.map(a=>rad(a,-1)).join('')+'</ol>':'<p>Ingen har skickat in än.</p>')+'</section>';
- const ny=s.förra&&+s.idag.slice(8)<=7,a=ny?s.förra.bäst:E[0],b=ny?s.förra.sämst:E[E.length-1],q=E.length>1||ny?pris(s,a.namn,b.namn):null;
- if(q)h+='<section class="kort" id="pris"><div><p class="dov">'+(ny?'Priset för '+MÅN[s.förra.månad-1]:s.träning?'Priset, från 1 januari':'Priset just nu')+'</p><h2>'+x(q.kort||q.val.join(' eller '))+'</h2></div><p>'+(ny?'<b>'+x(a.namn)+'</b> vann, <b>'+x(b.namn)+'</b> förlorade.':'<b>'+x(a.namn)+'</b> leder, <b>'+x(b.namn)+'</b> ligger sist.')+'</p></section>';
+ const w=(s.vinster||[])[0],ny=w&&(Date.parse(s.idag)-Date.parse(w.delas))/864e5<7&&w,q=ny?null:E.length>1?pris(s,E[0].namn,E[E.length-1].namn):null;
+ if(ny)h+='<section class="kort" id="pris"><div><p class="dov">'+x(w.v)+' vann '+MÅN[w.månad-1]+'</p><h2>'+x(w.valt&&w.val.length>1?w.valt:w.kort||w.valt||'Priset')+'</h2></div><p>'+status(s,w)+'</p><button class="k l" data-flik="vinst">Visa vinsten</button></section>';
+ else if(q)h+='<section class="kort" id="pris"><div><p class="dov">Priset den '+datum(s.delas)+'</p><h2>'+x(q.kort||q.val.join(' eller '))+'</h2></div><p><b>'+x(E[0].namn)+'</b> leder, <b>'+x(E[E.length-1].namn)+'</b> ligger sist.</p></section>';
  if(gammal)h+='<section class="kort">'+formen+'</section>';
  M.innerHTML=h}
 M.addEventListener('click',e=>{const q=e.target.closest('[data-flik],[data-per],[data-skift],[data-vem],[data-dag]');
  if(q&&!q.disabled){if(q.dataset.dag){const d=q.dataset.dag;if(flik==='stat'&&per==='dag'){skift=Math.round((Date.parse(D(NU.idag,-1))-Date.parse(d))/864e5)}else dagval=dagval===d?null:d;rita(NU);const n=M.querySelector('.st[data-dag="'+d+'"]');if(n)n.focus({preventScroll:true});return}if(q.dataset.vem){vem=q.dataset.vem;flik='stat';rita(NU);return scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}if(q.dataset.flik){flik=q.dataset.flik;vem=null;dagval=null;rita(NU);return scrollTo(0,0)}if(q.dataset.per){per=q.dataset.per;skift=0;dagval=null}if(q.dataset.skift)dagval=null,skift=Math.max(0,skift+ +q.dataset.skift);return rita(NU)}
  const o=e.target.closest('[data-gammal]');if(o){minns('gammal',o.dataset.gammal);minns('omg','');sättSteg(0);return rita(NU)}
  const upp=()=>{rita(NU);scrollTo(0,0)};
+ const vk=e.target.closest('[data-valt],[data-mott],[data-andra]');
+ if(vk){if(vk.dataset.andra){ändra=vk.dataset.andra;return rita(NU)}
+  const t=vk.textContent,mott=vk.dataset.mott;vk.disabled=true;vk.textContent='Vänta';
+  return google.script.run.withSuccessHandler(s=>{ändra='';rita(s)}).withFailureHandler(()=>{vk.disabled=false;vk.textContent=t+' (försök igen)'}).gor(mott?'mottaget':'valt',KOD,mott?{id:vk.dataset.id,ja:mott==='1'}:{id:vk.dataset.id,val:+vk.dataset.valt})}
  if(e.target.closest('[data-knapp]')){knappsida=true;return upp()}
  if(e.target.closest('[data-app]')){knappsida=false;return upp()}
  if(e.target.closest('[data-omg]')){minns('gammal','');minns('omg',String((NU.senast||0)+1));väntar=0;sättSteg(1);return upp()}
@@ -248,7 +267,7 @@ function hämtaAllt(){if(!KOD){M.innerHTML='<h1>Skärmkampen</h1><section class=
  .then(rita).catch(()=>{M.innerHTML='<h1>Skärmkampen</h1><section class="kort"><h2>Ingen kontakt</h2><p>Kolla att du har internet och försök igen.</p><button class="k" id="om">Försök igen</button></section>';document.getElementById('om').onclick=hämtaAllt})}
 hämtaAllt();
 // ny version av appen laddas av sig själv, även när telefonen har sparat den gamla
-const VERSION='e05dc8a3187d';
+const VERSION='b25b7d2eca2c';
 const kollaVersion=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[a-f0-9]{12}$/.test(v)&&v!==VERSION&&!location.search.includes(v))location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 kollaVersion();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')kollaVersion()});
