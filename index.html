@@ -243,10 +243,10 @@ function rita(s){NU=s;
  if(flik==='mer')return M.innerHTML=h+mer(s,gammal);
  // hem: min plats, ställningen och priset. Den som har färre än 10 dagar står sist, utan plats, när minst två andra räknas.
  const ok=L.filter(a=>a.dagar>=10),E=ok.length>1?ok:L,rest=L.filter(a=>!E.includes(a)),p=E.findIndex(a=>a.namn===s.jag),jagR=rest.find(a=>a.namn===s.jag);
- h+='<section class="kort jag">'+(p>=0?placering(p+1,E.length)+'<div><p class="dov">Plats '+(p+1)+' av '+E.length+'</p><p class="stor">'+tid(E[p].snitt)+'</p><p class="dov">per dag i '+MÅN[s.månad-1]+'</p></div>':jagR?'<div class="bred"><p class="stor">'+tid(jagR.snitt)+'</p><p class="dov">per dag. Du får en plats efter 10 dagar, du har '+jagR.dagar+'.</p></div>':'<div class="bred"><p class="stor">Ny månad, ny chans</p><p class="dov">Din plats visas när din första tid har kommit in.</p></div>')+'</section>';
+ h+='<section class="kort jag">'+(p>=0?placering(p+1,E.length)+'<div><p class="dov">Plats '+(p+1)+' av '+E.length+'</p><p class="stor">'+tid(E[p].snitt)+'</p><p class="dov">per dag i '+MÅN[s.månad-1]+'</p></div>':jagR?'<div class="bred"><p class="stor">'+tid(jagR.snitt)+'</p><p class="dov">per dag. Du får en plats efter 10 dagar, du har '+jagR.dagar+'.</p></div>':'<div class="bred"><p class="stor">'+(L.length?'Ny månad, ny chans':MÅN[s.månad-1][0].toUpperCase()+MÅN[s.månad-1].slice(1)+' har börjat')+'</p><p class="dov">'+(L.length?'Din plats visas när din första tid har kommit in.':'Första ställningen kommer i morgon bitti, när den första dagen har skickats in.')+'</p></div>')+'</section>';
  if(s.igårSaknas&&s.nyknapp)h+='<section class="kort" id="saknas"><div><h2>Gårdagen kom inte in</h2><p class="dov">Skicka nu, och kolla sedan att automationen är på.</p></div>'+länk(s)+'<button class="k l" data-till="3">Kolla automationen</button></section>';
  const rad=(a,i)=>'<li class="r val"><button data-vem="'+x(a.namn)+'" aria-label="Visa '+x(a.namn)+'"></button>'+ring(a.namn,a.färg,i===0)+'<div class="n"><span>'+(i<0?'':(i+1)+'. ')+x(a.namn)+'</span><span>'+tid(a.snitt)+'</span></div>'+(i<0?'<span class="dov">Räknas från 10 dagar, har '+a.dagar+'</span>':'<div class="s"><i style="width:'+Math.max(3,a.snitt/topp*100)+'%;background:'+FÄRG[a.färg]+'"></i></div>')+'</li>';
- h+='<section class="kort"><h2>Ställningen</h2>'+(L.length?'<ol class="b">'+E.map(rad).join('')+rest.map(a=>rad(a,-1)).join('')+'</ol>':'<p>Ingen har skickat in än.</p>')+'</section>';
+ if(L.length)h+='<section class="kort"><h2>Ställningen</h2><ol class="b">'+E.map(rad).join('')+rest.map(a=>rad(a,-1)).join('')+'</ol></section>';
  const w=(s.vinster||[])[0],ny=w&&(Date.parse(s.idag)-Date.parse(w.delas))/864e5<7&&w,q=ny?null:E.length>1?pris(s,E[0].namn,E[E.length-1].namn):null;
  if(ny)h+='<section class="kort" id="pris"><div><p class="dov">'+x(w.v)+' vann '+MÅN[w.månad-1]+'</p><h2>'+x(w.valt&&w.val.length>1?w.valt:w.kort||w.valt||'Priset')+'</h2></div><p>'+status(s,w)+'</p><button class="k l" data-flik="vinst">Visa vinsten</button></section>';
  else if(q)h+='<section class="kort" id="pris"><div><p class="dov">Priset den '+datum(s.delas)+'</p><h2>'+x(q.kort||q.val.join(' eller '))+'</h2></div><p><b>'+x(E[0].namn)+'</b> leder, <b>'+x(E[E.length-1].namn)+'</b> ligger sist.</p></section>';
@@ -281,7 +281,7 @@ function hämtaAllt(){if(!KOD){M.innerHTML='<h1>Skärmkampen</h1><section class=
  .then(rita).catch(()=>{M.innerHTML='<h1>Skärmkampen</h1><section class="kort"><h2>Ingen kontakt</h2><p>Kolla att du har internet och försök igen.</p><button class="k" id="om">Försök igen</button></section>';document.getElementById('om').onclick=hämtaAllt})}
 hämtaAllt();
 // ny version av appen laddas av sig själv, även när telefonen har sparat den gamla
-const VERSION='deb5c2e139a0';
+const VERSION='7912378ba2f0';
 const kollaVersion=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[a-f0-9]{12}$/.test(v)&&v!==VERSION&&!location.search.includes(v))location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 kollaVersion();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')kollaVersion()});
