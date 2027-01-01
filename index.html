@@ -2,13 +2,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="theme-color" content="#ffd034">
 <meta name="apple-mobile-web-app-title" content="Skärmkampen"><link rel="apple-touch-icon" sizes="180x180" href="icon.png"><link rel="icon" type="image/png" href="icon.png"><style>
-:root{--gul:#ffd034;--blk:#1d1a3d;--dov:#5a567c;--lin:#e6e3f0}
+:root{--gul:#ffd034;--blk:#1d1a3d;--dov:#5a567c;--lin:#e6e3f0;--bg:#ffd034;--sp:#e9b91f;--yta:#fff;--pl:#1d1a3d;--kn:#1d1a3d;--knt:#fff;--falt:#fff;--vald:#f0eefa;--gulm:#fff3bf;--gron:#d3f9d8;color-scheme:light}
+:root[data-tema=natt]{--gul:#e3b62c;--blk:#f1eefc;--dov:#b6b0da;--lin:#403b74;--bg:#523b08;--sp:#392903;--yta:#25214b;--pl:#131029;--kn:#f1eefc;--knt:#1d1a3d;--falt:#17142f;--vald:#35306a;--gulm:#55450f;--gron:#1f4d2e;color-scheme:dark}
+html{background:var(--bg)}[data-tema=natt] .s i,[data-tema=natt] .a{filter:brightness(1.18)}
 *{box-sizing:border-box;margin:0}
-body{background:var(--gul);color:var(--blk);font:17px/1.45 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;padding:22px 16px 48px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--blk);font:17px/1.45 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;padding:22px 16px 48px;-webkit-text-size-adjust:100%}
 main{max-width:480px;margin:auto;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 h1{font-size:38px;line-height:1;font-weight:900;letter-spacing:-.03em}h2{font-size:21px;font-weight:800;line-height:1.2}
-.kort{background:#fff;border-radius:22px;padding:20px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-.jag{background:var(--blk);color:#fff;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px 18px}
+.kort{background:var(--yta);border-radius:22px;padding:20px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.jag{background:var(--pl);color:#fff;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px 18px}
 .jag input{color:var(--blk)}.jag .bred{grid-column:1/-1}.jag .stor{font-size:28px;font-weight:900;line-height:1.1}
 .mal{background:#312c62;border-radius:14px;padding:14px}.mal b{color:var(--gul)}
 .dov{color:var(--dov);font-size:15px}.jag .dov{color:#c9c5e8}
@@ -19,15 +21,15 @@ ol.b{list-style:none;padding:0;display:grid;gap:18px}
 .n{display:flex;justify-content:space-between;gap:10px;font-weight:800}.n span:first-child{overflow-wrap:anywhere}.n span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .s{height:12px;border-radius:6px;background:var(--lin);overflow:hidden}.s i{display:block;height:100%;border-radius:6px;animation:v .9s cubic-bezier(.2,.8,.2,1)}
 @keyframes v{from{width:0}}@media(prefers-reduced-motion:reduce){.s i{animation:none}}.r .dov{grid-column:2;font-size:14px}
-.k{display:block;width:100%;text-align:center;border:0;border-radius:16px;padding:17px;font:inherit;font-weight:800;font-size:19px;background:var(--blk);color:#fff;text-decoration:none;cursor:pointer}
-.k.g{background:var(--gul);color:var(--blk)}.k.l{background:var(--lin);color:var(--blk);font-size:17px;padding:13px}.k:disabled{opacity:.5}
+.k{display:block;width:100%;text-align:center;border:0;border-radius:16px;padding:17px;font:inherit;font-weight:800;font-size:19px;background:var(--kn);color:var(--knt);text-decoration:none;cursor:pointer}
+.k.g{background:var(--gul);color:#1d1a3d}.k.l{background:var(--lin);color:var(--blk);font-size:17px;padding:13px}.k:disabled{opacity:.5}
 .k:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
-input,textarea{width:100%;font:inherit;font-size:18px;padding:14px;border:2px solid #8f8bab;border-radius:14px;background:#fff;color:var(--blk)}
+input,textarea{width:100%;font:inherit;font-size:18px;padding:14px;border:2px solid #8f8bab;border-radius:14px;background:var(--falt);color:var(--blk)}
 form{display:grid;gap:12px}label{font-weight:700;display:grid;gap:6px}.tva{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 ol.steg{padding-left:24px;display:grid;gap:14px}ol.steg li::marker{font-weight:900}ol.steg .k{margin-top:10px}
 .kat{display:grid;gap:4px}.kat details{padding-left:38px}.kat summary{font-size:15px;font-weight:600;color:var(--dov);min-height:36px}
-.flikar{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#e9b91f;border-radius:16px;padding:4px}.flikar.tre{grid-template-columns:repeat(3,1fr)}.flikar.fyra{grid-template-columns:repeat(4,auto)}.flikar.fyra button{font-size:15px;padding:0 4px;position:relative}.prickn::after{content:"";position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:#e03131}
-.flikar button{border:0;border-radius:12px;min-height:44px;background:transparent;color:var(--blk);font:inherit;font-weight:800;cursor:pointer}.flikar button[aria-pressed=true]{background:var(--blk);color:#fff}
+.flikar{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--sp);border-radius:16px;padding:4px}.flikar.tre{grid-template-columns:repeat(3,1fr)}.flikar.fyra{grid-template-columns:repeat(4,auto)}.flikar.fyra button{font-size:15px;padding:0 4px;position:relative}.prickn::after{content:"";position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:#e03131}
+.flikar button{border:0;border-radius:12px;min-height:44px;background:transparent;color:var(--blk);font:inherit;font-weight:800;cursor:pointer}.flikar button[aria-pressed=true]{background:var(--pl);color:#fff}
 .bl{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;text-align:center}.bl button{height:48px;border:0;border-radius:50%;background:transparent;color:var(--blk);font:900 34px/1 system-ui;cursor:pointer}.bl button:disabled{opacity:.25}
 .graf{display:flex;align-items:flex-end;gap:6px}.graf.lang{gap:2px}.st{flex:1 1 0;min-width:0;text-align:center;font-size:12px;color:#c9c5e8}.st i{display:block;background:var(--gul);border-radius:5px 5px 0 0}.st span{display:block;white-space:nowrap}.st .e{padding-top:4px;height:22px}.st .v{color:#fff;font-weight:700}.svag i{background:#6a64a3}.lang .e{overflow:visible}
 button:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
@@ -38,17 +40,17 @@ button:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
 .ladda{min-height:70vh;display:grid;place-content:center;justify-items:center;gap:18px;font-weight:800;font-size:19px}.ladda svg{width:120px}.snurr{transform-origin:60px 60px;animation:sn 1s linear infinite}.hopp rect{transform-origin:50% 80px;animation:ho .9s ease-in-out infinite alternate}.hopp rect:nth-child(2){animation-delay:.2s}.hopp rect:nth-child(3){animation-delay:.4s}
 @keyframes sn{to{transform:rotate(360deg)}}@keyframes ho{from{transform:scaleY(1)}to{transform:scaleY(.35)}}@media(prefers-reduced-motion:reduce){.snurr{animation-duration:4s}.hopp rect{animation:none}}
 .rutor{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rutor p{background:#312c62;border-radius:14px;padding:12px 14px}.rutor span{display:block;color:#c9c5e8;font-size:14px}.rutor b{font-size:21px;font-weight:900}
-.folk{display:flex;gap:8px;overflow-x:auto;padding:3px}.folk button{flex:none;min-height:44px;padding:8px 16px;border-radius:22px;border:2px solid var(--blk);background:transparent;color:var(--blk);font:inherit;font-weight:800;cursor:pointer}.folk button[aria-pressed=true]{background:var(--blk);color:#fff}
+.folk{display:flex;gap:8px;overflow-x:auto;padding:3px}.folk button{flex:none;min-height:44px;padding:8px 16px;border-radius:22px;border:2px solid var(--blk);background:transparent;color:var(--blk);font:inherit;font-weight:800;cursor:pointer}.folk button[aria-pressed=true]{background:var(--pl);color:#fff}
 button.st{border:0;background:transparent;padding:0;font:inherit;font-size:12px;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;height:158px;border-radius:8px}button.st:disabled{cursor:default}button.st[aria-pressed=true] .e{color:var(--gul);font-weight:800}
 .val1{display:flex;justify-content:space-between;align-items:center;gap:12px}.val1 button{border:0;border-radius:12px;min-height:44px;padding:8px 14px;background:#312c62;color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
 .fk i{display:inline-block;width:18px;height:6px;border-radius:3px;margin:0 6px 2px 0}.fa{background:linear-gradient(90deg,#ff6b6b,#ffd034,#69db7c)}.fb{background:#fff;margin-left:12px!important}.kl small{font-weight:600;color:#c9c5e8;font-size:14px;margin-left:6px}.kl .du i{background:#fff}
 .kr{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:600}.kr input{width:26px;height:26px;flex:none;padding:0;accent-color:var(--blk)}
 summary{font-weight:700;cursor:pointer;padding:6px 0}details[open] summary{margin-bottom:10px}
-.tk{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.35em;border:2px solid #1d1a3d}
-.prick{display:flex;gap:8px}.prick i{flex:1;height:8px;border-radius:4px;background:#e9b91f}.prick .på{background:var(--blk)}
+.tk{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.35em;border:2px solid var(--blk)}
+.prick{display:flex;gap:8px}.prick i{flex:1;height:8px;border-radius:4px;background:var(--sp)}.prick .på{background:var(--blk)}
 .pr{display:grid;gap:6px}.pr+.pr{margin-top:20px}.pr h3{font-size:17px;font-weight:800;line-height:1.3}.valj{padding-left:20px;display:grid;gap:4px}
 /* listor med personer: samma luft runt om, markeringen ligger innanför kortets kant */
-ol.b{gap:4px;margin:0 -10px}.r.val{padding:14px 10px 12px;border-radius:16px}.r.val>button{inset:0;border-radius:16px}.r.val[aria-current]{background:#f0eefa}.r.val[aria-current]>button{box-shadow:inset 0 0 0 2px var(--blk)}
+ol.b{gap:4px;margin:0 -10px}.r.val{padding:14px 10px 12px;border-radius:16px}.r.val>button{inset:0;border-radius:16px}.r.val[aria-current]{background:var(--vald)}.r.val[aria-current]>button{box-shadow:inset 0 0 0 2px var(--blk)}
 .a svg{top:-12px;width:26px}
 ol.b{margin:-8px -10px -10px}.r.val{padding-top:16px}
 header h1+p{margin-top:6px}.jag .stor{margin:3px 0}
@@ -62,8 +64,9 @@ header h1+p{margin-top:6px}.jag .stor{margin:3px 0}
 .kort summary::after{content:"";width:9px;height:9px;flex:none;margin-right:4px;border:solid var(--dov);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg)}.kort details[open]>summary{margin:0}.kort details[open]>summary::after{transform:rotate(45deg)}
 .kort details[open]{padding-bottom:16px}.kort>details:last-child{margin-bottom:-10px}
 .kort>div>.dov,.kort>div>h2+p{margin-top:4px}.kort>div>.dov+h2{margin-top:2px}
-.märke{background:#fff3bf;border-radius:12px;padding:10px 14px;font-weight:700}.märke.klar{background:#d3f9d8}.vinst .pr{gap:10px}
+.märke{background:var(--gulm);border-radius:12px;padding:10px 14px;font-weight:700}.märke.klar{background:var(--gron)}.vinst .pr{gap:10px}
 .kort>details:only-child{margin:-10px 0}.kl b{text-align:right}
+.ner{grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;padding:18px 12px}.ner b{display:block;font-size:34px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--gul)}.ner span{color:#c9c5e8;font-size:13px}
 </style></head><body><main id="m"></main><script>
 window.FRAM=true;
 const API="https://script.google.com/macros/s/AKfycbyKW7laiFk4JDQMGxnSkt0B-E7QST8mzEqjoAgO0AuBY2Fh0AiVEz4c88auV26B0slA/exec?api=1";
@@ -163,7 +166,7 @@ function ritaGuide(s,omg){
  const S={
  1:['Hämta knappen',(omg?'<p><b>Har du redan genvägen Skarmtiden?</b> Ta bort den i Genvägar först, så att den nya får rätt namn.</p>':'')+'<ol class="steg"><li>Tryck på Hämta knappen.</li><li>Slå på automationen i rutan som kommer. Utan den skickas inget av sig själv.</li><li>Välj Lägg till genväg och kom tillbaka hit.</li></ol>'+(s.genväg?'<a class="k g" target="_top" href="'+x(s.genväg)+'">Hämta knappen</a>':'<p>Knappen är inte inlagd än. Prova igen senare.</p>')+'<button class="k l" data-till="2">Jag har lagt till den</button>'],
  2:['Skicka första gången','<p>Tryck på knappen och svara <b>Tillåt alltid</b> om telefonen frågar. Guiden går vidare av sig själv när din tid har kommit fram.</p>'+länk(s)+(väntar?'<p class="vänt" role="status">'+(sen?'<span><b>Din tid har inte kommit fram.</b> Tryck en gång till. Händer inget finns Skarmtiden troligen inte i Genvägar, gå då tillbaka till steg 1.</span>':'<i></i>Väntar på din tid')+'</p>':'')+'<button class="k l" data-till="1">Tillbaka till steg 1</button>'],
- 3:['Kolla automationen','<p><b>Din tid har kommit fram.</b> Kolla nu att den skickas av sig själv varje morgon.</p><ol class="steg"><li>Öppna Genvägar och håll fingret på Skarmtiden.</li><li>Välj Redigera och sedan Automation.</li><li>Se till att automationen är påslagen.</li></ol><a class="k l" target="_top" href="shortcuts://">Öppna Genvägar</a><button class="k g" data-till="4">Den är påslagen</button>'],
+ 3:['Kolla automationen','<p>'+(s.igårSaknas?'<b>Din tid skickades inte av sig själv.</b>':'<b>Din tid har kommit fram.</b> Kolla nu att den skickas av sig själv varje morgon.')+'</p><ol class="steg"><li>Öppna Genvägar och håll fingret på Skarmtiden.</li><li>Välj Redigera och sedan Automation.</li><li>Se till att automationen är påslagen.</li><li>Ta bort den gamla Skarmknappen, om du har kvar den.</li></ol><a class="k l" target="_top" href="shortcuts://">Öppna Genvägar</a><button class="k g" data-till="4">Den är påslagen</button>'],
  4:['Lägg appen på hemskärmen','<ol class="steg"><li>Tryck på Dela i Safari.</li><li>Välj Lägg till på hemskärmen.</li></ol><p>Öppna sedan Skärmkampen från ikonen. Har du den redan där är det bara att gå vidare.</p><button class="k g" data-till="0">Klart, öppna appen</button>']}[n];
  M.innerHTML='<header><h1>Kom igång</h1><p>Hej '+x(s.jag)+'. Steg '+n+' av '+antal+'.</p></header><div class="prick" aria-hidden="true">'+Array.from({length:antal},(_,i)=>'<i'+(i<n?' class="på"':'')+'></i>').join('')+'</div><section class="kort" id="guide"><h2>'+S[0]+'</h2>'+S[1]+'</section>'+
  (n===1&&s.har&&!s.nyknapp?'<section class="kort"><h2>Därför byter vi knapp</h2><p>Vilka appar du använder och hur länge sparas nu i tävlingens ark, så att de kan sorteras i rätt kategori. De visas inte i appen, men den som sköter tävlingen kan se dem.</p><p class="dov">Efteråt kan du ta bort den gamla Skarmknappen i Genvägar.</p></section>':'')+
@@ -177,15 +180,25 @@ const senastTxt=s=>s.senast?new Date(s.senast).toLocaleString('sv-SE',{weekday:'
 const datum=d=>+d.slice(8)+' '+MÅN[+d.slice(5,7)-1];
 const attGöra=s=>(s.vinster||[]).some(w=>w.v===s.jag&&!w.mott);
 const status=(s,w)=>w.mott?'Priset mottaget '+datum(w.mott)+'.':w.val.length>1&&!w.valt?(w.v===s.jag?'Du får välja pris.':x(w.v)+' ska välja pris.'):(w.v===s.jag?'Du väntar på ditt pris.':x(w.v)+' väntar på priset.');
+// klockan 18 svensk tid, oavsett var telefonen är och om det är sommartid
+const målTid=d=>{for(const h of['16','17']){const t=Date.parse(d+'T'+h+':00:00Z');if(new Date(t).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm',hour:'2-digit'}).slice(0,2)==='18')return t}return Date.parse(d+'T17:00:00Z')};
+let nått=0;
+function tick(){const n=M.querySelector('.ner');if(!n)return;const mål=+n.dataset.mal,k=Math.max(0,Math.floor((mål-Date.now())/1e3)),v={dagar:Math.floor(k/86400),timmar:Math.floor(k/3600)%24,minuter:Math.floor(k/60)%60,sekunder:k%60};
+ for(const q in v){const e=n.querySelector('[data-del="'+q+'"]'),x=q==='dagar'?String(v[q]):String(v[q]).padStart(2,'0');if(e.textContent!==x)e.textContent=x}
+ if(!k&&nått!==mål){nått=mål;setTimeout(()=>google.script.run.withSuccessHandler(s=>{if(s.typ==='spel')rita(s)}).withFailureHandler(()=>{}).gor('visa',KOD,''),3000)}}
+setInterval(tick,1000);
+// Mörkt tema när solen är nere i södra Sverige. Räknas ut på telefonen, ingen plats hämtas.
+function solhöjd(ms){const R=Math.PI/180,d=ms/864e5-10957.5,g=(357.529+.98560028*d)*R,q=280.459+.98564736*d,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=23.439*R,ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),de=Math.asin(Math.sin(e)*Math.sin(L)),H=((18.697374558+24.06570982441908*d)*15+12)*R-ra,b=57.7*R;return Math.asin(Math.sin(b)*Math.sin(de)+Math.cos(b)*Math.cos(de)*Math.cos(H))/R}
+function tema(){const m=solhöjd(Date.now())<-.833,h=document.documentElement;if(h.dataset.tema===(m?'natt':'dag'))return;h.dataset.tema=m?'natt':'dag';const c=document.querySelector('meta[name="theme-color"]');if(c)c.content=m?'#523b08':'#ffd034'}
+tema();setInterval(tema,30000);document.addEventListener('visibilitychange',tema);
 function vinster(s){
  const W=s.vinster||[];
- return '<section class="kort"><div><p class="dov">Nästa vinnare utses</p><h2>Söndag '+datum(s.delas)+' klockan 18</h2></div></section>'+
+ return '<section class="kort"><div><p class="dov">Nästa vinnare utses</p><h2>Söndag '+datum(s.delas)+' klockan 18</h2></div></section><section class="kort jag ner" role="timer" aria-label="Tid kvar till nästa vinnare" data-mal="'+målTid(s.delas)+'">'+['dagar','timmar','minuter','sekunder'].map(q=>'<div><b data-del="'+q+'">0</b><span>'+q+'</span></div>').join('')+'</section>'+
  W.map(w=>{const min=w.v===s.jag,välj=w.val.length>1&&!w.mott&&(!w.valt||ändra===w.id);
   return '<section class="kort vinst"><div><p class="dov">'+MÅN[w.månad-1][0].toUpperCase()+MÅN[w.månad-1].slice(1)+' '+w.år+'</p><h2>'+(min?'Du vann':x(w.v)+' vann')+'</h2><p class="dov">'+tid(w.vs)+' per dag. '+(w.f===s.jag?'Du':x(w.f))+' förlorade med '+tid(w.fs)+'.</p></div>'+
   (min&&välj?'<div class="pr"><h3>Välj ditt pris</h3>'+w.val.map((v,i)=>'<button class="k l" data-valt="'+i+'" data-id="'+w.id+'">'+x(v)+'</button>').join('')+'</div>':w.valt?'<p><b>Pris:</b> '+x(w.valt)+'</p>':w.val.length?'<div><p><b>Väljer mellan:</b></p><ul class="valj">'+w.val.map(v=>'<li>'+x(v)+'</li>').join('')+'</ul></div>':'')+
   '<p class="märke'+(w.mott?' klar':'')+'">'+status(s,w)+'</p>'+
-  (min&&!välj?(w.mott?'<button class="k l" data-mott="0" data-id="'+w.id+'">Ångra</button>':'<button class="k" data-mott="1" data-id="'+w.id+'">Jag har fått priset</button>'+(w.val.length>1?'<button class="k l" data-andra="'+w.id+'">Byt pris</button>':'')):'')+'</section>'}).join('')+
- (W.length?'':'<section class="kort"><p>Inga vinster än. Vinnaren syns här och bekräftar när priset är mottaget.</p></section>')}
+  (min&&!välj?(w.mott?'<button class="k l" data-mott="0" data-id="'+w.id+'">Ångra</button>':'<button class="k" data-mott="1" data-id="'+w.id+'">Jag har fått priset</button>'+(w.val.length>1?'<button class="k l" data-andra="'+w.id+'">Byt pris</button>':'')):'')+'</section>'}).join('')}
 // sidan Mer: hjälp och inställningar, allt hopfällt
 function mer(s,gammal){
  const d=(rub,txt)=>'<details><summary>'+rub+'</summary>'+txt+'</details>';
@@ -208,7 +221,7 @@ function ritaAdmin(s){
  (s.ark?'<section class="kort"><h2>Vilka appar räknas?</h2><p>Du kryssar i och ur appar i arket, i fliken Appar.</p><p class="dov">Räknas inte: '+x(s.nej.join(', ')||'inget')+'</p><a class="k" target="_top" href="'+x(s.ark)+'">Öppna arket</a></section>':'<section class="kort"><div><h2>Vilka appar räknas?</h2><p class="dov">Ikryssat räknas. Gäller lika för alla, från nästa gång någon skickar in.</p></div>'+(s.sparat?'<p role="status"><b>Sparat.</b></p>':'')+'<form data-g="appar">'+s.kat.map(a=>'<div class="kat"><label class="kr"><input type="checkbox"'+(a.räknas?' checked':'')+'>'+x(a.namn)+'</label><details><summary>Appar ('+a.appar.length+')</summary><label>Appar i '+x(a.namn)+'<textarea rows="4" autocapitalize="off" data-namn="'+x(a.namn)+'">'+x(a.appar.join(', '))+'</textarea></label></details></div>').join('')+'<details><summary>Ny kategori</summary><div class="kat"><label>Namn<input name="nykat" maxlength="40"></label><label>Appar<textarea name="nyapp" rows="3" autocapitalize="off"></textarea></label><label class="kr"><input type="checkbox" name="nyr" checked>Ska räknas</label></div></details><p class="dov">Komma mellan apparna, med samma namn som i Skärmtid. Tömmer du en kategori tas den bort. Appar som inte finns i någon kategori räknas.</p><button class="k">Spara</button></form></section>')+
  '<section class="kort"><h2>Bjud in</h2><label>Länk till familjen<input readonly value="'+x(s.inbjudan)+'"></label></section>'+
  '<section class="kort"><h2>Spelare</h2>'+(s.spelare.length?s.spelare.map(a=>'<details><summary>'+x(a.namn)+'</summary><form data-g="tabort"><label>Personlig länk, om den tappats bort<input readonly value="'+x(a.url)+'"></label><input type="hidden" name="v" value="'+x(a.namn)+'"><p class="dov">Tar du bort någon raderas också all inskickad tid.</p><button class="k l">Ta bort '+x(a.namn)+'</button></form></details>').join(''):'<p>Ingen har gått med än.</p>')+'</section>'}
-const LADDAR='<div class="ladda" role="status"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#e9b91f" stroke-width="10"/><path class="snurr" d="M60 8a52 52 0 0 1 52 52" fill="none" stroke="#1d1a3d" stroke-width="10" stroke-linecap="round"/><g class="hopp"><rect x="36" y="42" width="12" height="38" rx="5" fill="#d93a32"/><rect x="54" y="42" width="12" height="38" rx="5" fill="#2563eb"/><rect x="72" y="42" width="12" height="38" rx="5" fill="#138a52"/></g></svg><p>Hämtar ställningen</p></div>';
+const LADDAR='<div class="ladda" role="status"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" style="stroke:var(--sp)" stroke-width="10"/><path class="snurr" d="M60 8a52 52 0 0 1 52 52" fill="none" style="stroke:var(--blk)" stroke-width="10" stroke-linecap="round"/><g class="hopp"><rect x="36" y="42" width="12" height="38" rx="5" fill="#d93a32"/><rect x="54" y="42" width="12" height="38" rx="5" fill="#2563eb"/><rect x="72" y="42" width="12" height="38" rx="5" fill="#138a52"/></g></svg><p>Hämtar ställningen</p></div>';
 function rita(s){NU=s;
  if(s.typ==='admin')return ritaAdmin(s);
  if(s.typ==='fel')return M.innerHTML='<section class="kort"><h2>Länken fungerar inte</h2><p>Be om en ny i familjen.</p></section>';
@@ -226,11 +239,12 @@ function rita(s){NU=s;
  let h='<header><h1>Skärmkampen</h1><p><b>'+MÅN[s.månad-1][0].toUpperCase()+MÅN[s.månad-1].slice(1)+'</b>, '+(s.träning?'träningsperiod':s.kvar?s.kvar+(s.kvar===1?' dag':' dagar')+' kvar':'avgörs i kväll klockan 18')+'</p></header>';
  h+='<nav class="flikar fyra" aria-label="Sidor">'+[['kamp','Hem'],['stat','Statistik'],['vinst','Vinster'],['mer','Mer']].map(q=>'<button data-flik="'+q[0]+'"'+(q[0]==='vinst'&&attGöra(s)?' class="prickn"':'')+' aria-pressed="'+(flik===q[0])+'">'+q[1]+'</button>').join('')+'</nav>';
  if(flik==='stat')return M.innerHTML=h+(Object.keys(s.hist).length?statistik(s)+(!vem||vem===s.jag?tips(s):''):'<section class="kort"><p>Statistiken visas när någon har skickat in.</p></section>');
- if(flik==='vinst')return M.innerHTML=h+vinster(s);
+ if(flik==='vinst'){M.innerHTML=h+vinster(s);return tick()}
  if(flik==='mer')return M.innerHTML=h+mer(s,gammal);
  // hem: min plats, ställningen och priset. Den som har färre än 10 dagar står sist, utan plats, när minst två andra räknas.
  const ok=L.filter(a=>a.dagar>=10),E=ok.length>1?ok:L,rest=L.filter(a=>!E.includes(a)),p=E.findIndex(a=>a.namn===s.jag),jagR=rest.find(a=>a.namn===s.jag);
  h+='<section class="kort jag">'+(p>=0?placering(p+1,E.length)+'<div><p class="dov">Plats '+(p+1)+' av '+E.length+'</p><p class="stor">'+tid(E[p].snitt)+'</p><p class="dov">per dag i '+MÅN[s.månad-1]+'</p></div>':jagR?'<div class="bred"><p class="stor">'+tid(jagR.snitt)+'</p><p class="dov">per dag. Du får en plats efter 10 dagar, du har '+jagR.dagar+'.</p></div>':'<div class="bred"><p class="stor">Ny månad, ny chans</p><p class="dov">Din plats visas när din första tid har kommit in.</p></div>')+'</section>';
+ if(s.igårSaknas&&s.nyknapp)h+='<section class="kort" id="saknas"><div><h2>Gårdagen kom inte in</h2><p class="dov">Skicka nu, och kolla sedan att automationen är på.</p></div>'+länk(s)+'<button class="k l" data-till="3">Kolla automationen</button></section>';
  const rad=(a,i)=>'<li class="r val"><button data-vem="'+x(a.namn)+'" aria-label="Visa '+x(a.namn)+'"></button>'+ring(a.namn,a.färg,i===0)+'<div class="n"><span>'+(i<0?'':(i+1)+'. ')+x(a.namn)+'</span><span>'+tid(a.snitt)+'</span></div>'+(i<0?'<span class="dov">Räknas från 10 dagar, har '+a.dagar+'</span>':'<div class="s"><i style="width:'+Math.max(3,a.snitt/topp*100)+'%;background:'+FÄRG[a.färg]+'"></i></div>')+'</li>';
  h+='<section class="kort"><h2>Ställningen</h2>'+(L.length?'<ol class="b">'+E.map(rad).join('')+rest.map(a=>rad(a,-1)).join('')+'</ol>':'<p>Ingen har skickat in än.</p>')+'</section>';
  const w=(s.vinster||[])[0],ny=w&&(Date.parse(s.idag)-Date.parse(w.delas))/864e5<7&&w,q=ny?null:E.length>1?pris(s,E[0].namn,E[E.length-1].namn):null;
@@ -267,7 +281,7 @@ function hämtaAllt(){if(!KOD){M.innerHTML='<h1>Skärmkampen</h1><section class=
  .then(rita).catch(()=>{M.innerHTML='<h1>Skärmkampen</h1><section class="kort"><h2>Ingen kontakt</h2><p>Kolla att du har internet och försök igen.</p><button class="k" id="om">Försök igen</button></section>';document.getElementById('om').onclick=hämtaAllt})}
 hämtaAllt();
 // ny version av appen laddas av sig själv, även när telefonen har sparat den gamla
-const VERSION='b25b7d2eca2c';
+const VERSION='deb5c2e139a0';
 const kollaVersion=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[a-f0-9]{12}$/.test(v)&&v!==VERSION&&!location.search.includes(v))location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 kollaVersion();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')kollaVersion()});
