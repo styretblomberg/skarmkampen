@@ -65,6 +65,8 @@ header h1+p{margin-top:6px}.jag .stor{margin:3px 0}
 .kort details[open]{padding-bottom:16px}.kort>details:last-child{margin-bottom:-10px}
 .kort>div>.dov,.kort>div>h2+p{margin-top:4px}.kort>div>.dov+h2{margin-top:2px}
 .märke{background:var(--gulm);border-radius:12px;padding:10px 14px;font-weight:700}.märke.klar{background:var(--gron)}.vinst .pr{gap:10px}
+.kl li{position:relative}.kx{position:absolute;inset:-7px -8px;border:0;border-radius:10px;background:transparent;cursor:pointer;z-index:1}.kl .ap{grid-column:1/-1;position:relative;z-index:2;height:auto;background:#312c62;border-radius:12px;padding:12px 14px;margin:6px 0 4px;list-style:none;display:grid;gap:8px;font-size:15px}.kl .ap li{display:flex;justify-content:space-between;gap:14px}.kl .ap span{display:block;min-width:0;overflow-wrap:anywhere}.kl .ap b{white-space:nowrap}
+.pil{width:7px;height:7px;flex:none;margin-left:2px;border:solid #c9c5e8;border-width:0 2px 2px 0;transform:rotate(-45deg)}.pil.ned{transform:rotate(45deg) translate(-2px,-2px)}.kh+.tip{margin:-10px 0 14px}
 .kort>details:only-child{margin:-10px 0}.kl b{text-align:right}
 .ner{grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;padding:18px 12px}.ner b{display:block;font-size:34px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--gul)}.ner span{color:#c9c5e8;font-size:13px}
 </style></head><body><main id="m"></main><script>
@@ -89,7 +91,7 @@ function mål(L,p){
  if(!p){return 'Du leder med <b>'+tid(L[1].snitt-j.snitt)+' per dag</b>. Håll i det, '+x(L[1].namn)+' är närmast.'}
  const över=L[p-1],d=Math.max(1,Math.ceil(j.snitt-över.snitt+.5));
  return 'Att jobba på: du behöver komma ner <b>'+tid(d)+' per dag</b> i snitt för att gå om '+x(över.namn)+'.'}
-let NU,ändra='',flik='kamp',per='dag',skift=0,vem=null;
+let NU,APPAR={},öppen='',ändra='',flik='kamp',per='dag',skift=0,vem=null;
 const KF={'Sociala medier':'#ff6b6b','Meddelanden':'#4dabf7','Film och tv':'#ffd034','Spel':'#69db7c','Nyheter':'#ffa94d','Webbläsare':'#b197fc','Musik och podd':'#f783ac','Böcker':'#38d9a9','Kartor':'#a9e34b','Telefon och FaceTime':'#66d9e8','Mail':'#e599f7','BankID och Swish':'#d8f5a2','Jobbappar':'#748ffc','Kamera':'#ffc9c9','Shopping':'#ff922b','Träning':'#20c997','AI':'#cc5de8','Verktyg':'#ced4da','Övrigt':'#a5a2c6'};
 const RES=['#ffe066','#ff922b','#20c997','#cc5de8','#5c7cfa'];
 const kfärg=k=>Object.hasOwn(KF,k)?KF[k]:RES[[...k].reduce((p,c)=>p+c.charCodeAt(0),0)%RES.length];
@@ -112,12 +114,22 @@ function graf(s,n,dagar,lång,vald){
  dagar.forEach(d=>{for(const k in ka[d]||{})sum[k]=(sum[k]||0)+ka[d][k]});const ordning=Object.keys(sum).sort((p,q)=>sum[p]-sum[q]);
  return '<div class="graf'+(lång?' lang':'')+'">'+dagar.map(d=>'<button class="st'+(vald&&vald!==d?' svag':'')+'" data-dag="'+d+'" aria-pressed="'+(vald===d)+'" aria-label="'+dagnamn(d)+', '+(h[d]==null?'ingen tid':tid(h[d]))+'"'+(h[d]==null?' disabled':'')+'><span class="v">'+(lång||h[d]==null?'':Math.floor(h[d]/60)+':'+String(h[d]%60).padStart(2,'0'))+'</span><i style="height:'+(h[d]?Math.max(2,h[d]/max*110):0)+'px">'+(ka[d]?ordning.filter(k=>ka[d][k]).map(k=>'<u style="flex:'+ka[d][k]+' 0 0;background:'+kfärg(k)+'"></u>').join(''):'')+'</i><span class="e">'+(lång?(+d.slice(8)%7===1?+d.slice(8):''):VD[vdag(d)])+'</span></button>').join('')+'</div>'}
 function katsnitt(s,n,a,b){const o={};let c=0;Object.entries((s.kat||{})[n]||{}).forEach(([d,q])=>{if(d>=a&&d<=b){c++;for(const k in q)o[k]=(o[k]||0)+q[k]}});for(const k in o)o[k]/=c;return c?o:null}
+// apparna i en kategori, hämtas först när man trycker
+function applista(s,n,a,b,k){
+ const id=n+'|'+a+'|'+b,Q=APPAR[id];
+ if(!Q){APPAR[id]='väntar';google.script.run.withSuccessHandler(q=>{APPAR[id]=q.typ==='appar'?q:'fel';if(NU===s)rita(s)}).withFailureHandler(()=>{APPAR[id]='fel';if(NU===s)rita(s)}).gor('personappar',KOD,{n,a,b})}
+ if(!Q||Q==='väntar')return '<p class="ap dov" role="status">Hämtar apparna</p>';
+ if(Q==='fel')return '<p class="ap dov">Apparna gick inte att hämta. Försök igen om en stund.</p>';
+ if(Q.nej)return '<p class="ap dov">'+x(n)+' har inte valt att visa sina appar.</p>';
+ const c=Object.keys((s.kat||{})[n]||{}).filter(d=>d>=a&&d<=b).length||1,L=(Object.hasOwn(Q.kat,k)?Q.kat[k]:[]).map(q=>[q[0],q[1]/c]),V=L.filter(q=>q[1]>=.5),få=L.length-V.length;
+ if(!L.length)return '<p class="ap dov">De här dagarna skickades utan appnamn.</p>';
+ return '<ul class="ap">'+V.map(q=>'<li><span>'+x(q[0])+'</span><b>'+tid(q[1])+'</b></li>').join('')+(få?'<li class="dov">'+(V.length?'Och ':'')+få+(få===1?' app':' appar')+' under en minut</li>':'')+'</ul>'}
 // vad tiden går till, för en person eller jämfört med mig
 function delar(s,n,a,b){
  const A=katsnitt(s,n,a,b),jmf=n!==s.jag,B=jmf?katsnitt(s,s.jag,a,b):null;
  if(!A)return '<p class="dov">Vad tiden gick till visas när '+(jmf?x(n):'du')+' har skickat med den nya knappen.</p>';
  const alla=[...new Set([...Object.keys(A),...Object.keys(B||{})])].sort((p,q)=>(A[q]||0)-(A[p]||0)||(B?.[q]||0)-(B?.[p]||0)),max=Math.max(1,...alla.map(k=>Math.max(A[k]||0,B?.[k]||0)));
- return '<p class="kh">Det här går tiden till</p>'+(B?'<p class="dov fk"><i class="fa"></i>'+x(n)+' <i class="fb"></i>Du</p>':'')+'<ul class="kl">'+alla.map(k=>'<li><span><i style="background:'+kfärg(k)+'"></i>'+x(k)+'</span><b>'+tid(A[k]||0)+(B?' <small>du '+tid(B[k]||0)+'</small>':'')+'</b><div><i style="width:'+(A[k]||0)/max*100+'%;background:'+kfärg(k)+'"></i></div>'+(B?'<div class="du"><i style="width:'+(B[k]||0)/max*100+'%"></i></div>':'')+'</li>').join('')+'</ul>'}
+ return '<p class="kh">Det här går tiden till</p><p class="dov tip">Tryck på en kategori för att se apparna.</p>'+(B?'<p class="dov fk"><i class="fa"></i>'+x(n)+' <i class="fb"></i>Du</p>':'')+'<ul class="kl">'+alla.map(k=>'<li>'+(A[k]?'<button class="kx" data-katt="'+x(k)+'" aria-expanded="'+(öppen===k)+'" aria-label="Appar i '+x(k)+'"></button>':'')+'<span><i style="background:'+kfärg(k)+'"></i>'+x(k)+(A[k]?'<em class="pil'+(öppen===k?' ned':'')+'"></em>':'')+'</span><b>'+tid(A[k]||0)+(B?' <small>du '+tid(B[k]||0)+'</small>':'')+'</b><div><i style="width:'+(A[k]||0)/max*100+'%;background:'+kfärg(k)+'"></i></div>'+(B?'<div class="du"><i style="width:'+(B[k]||0)/max*100+'%"></i></div>':'')+(öppen===k&&A[k]?applista(s,n,a,b,k):'')+'</li>').join('')+'</ul>'}
 function mot(s,n,a,b){if(n===s.jag)return '';const p=summa(s,n,a,b),q=summa(s,s.jag,a,b);if(!p.dagar||!q.dagar)return '';const d=Math.round(q.snitt-p.snitt);
  return '<p class="mal bred">Du hade <b>'+tid(q.snitt)+'</b>'+(Math.abs(d)<3?', ungefär lika mycket.':', '+tid(Math.abs(d))+(d>0?' mer':' mindre')+' än '+x(n)+'.')+'</p>'}
 const dagrad=(s,n,d,text)=>'<div class="bred val1"><p><b>'+dagnamn(d)+'</b>, '+tid((s.hist[n]||{})[d]||0)+'</p><button data-dag="'+d+'">'+text+'</button></div>';
@@ -169,7 +181,7 @@ function ritaGuide(s,omg){
  3:['Kolla automationen','<p>'+(s.igårSaknas?'<b>Din tid skickades inte av sig själv.</b>':'<b>Din tid har kommit fram.</b> Kolla nu att den skickas av sig själv varje morgon.')+'</p><ol class="steg"><li>Öppna Genvägar och håll fingret på Skarmtiden.</li><li>Välj Redigera och sedan Automation.</li><li>Se till att automationen är påslagen.</li><li>Ta bort den gamla Skarmknappen, om du har kvar den.</li></ol><a class="k l" target="_top" href="shortcuts://">Öppna Genvägar</a><button class="k g" data-till="4">Den är påslagen</button>'],
  4:['Lägg appen på hemskärmen','<ol class="steg"><li>Tryck på Dela i Safari.</li><li>Välj Lägg till på hemskärmen.</li></ol><p>Öppna sedan Skärmkampen från ikonen. Har du den redan där är det bara att gå vidare.</p><button class="k g" data-till="0">Klart, öppna appen</button>']}[n];
  M.innerHTML='<header><h1>Kom igång</h1><p>Hej '+x(s.jag)+'. Steg '+n+' av '+antal+'.</p></header><div class="prick" aria-hidden="true">'+Array.from({length:antal},(_,i)=>'<i'+(i<n?' class="på"':'')+'></i>').join('')+'</div><section class="kort" id="guide"><h2>'+S[0]+'</h2>'+S[1]+'</section>'+
- (n===1&&s.har&&!s.nyknapp?'<section class="kort"><h2>Därför byter vi knapp</h2><p>Vilka appar du använder och hur länge sparas nu i tävlingens ark, så att de kan sorteras i rätt kategori. De visas inte i appen, men den som sköter tävlingen kan se dem.</p><p class="dov">Efteråt kan du ta bort den gamla Skarmknappen i Genvägar.</p></section>':'')+
+ (n===1&&s.har&&!s.nyknapp?'<section class="kort"><h2>Därför byter vi knapp</h2><p>Vilka appar du använder och hur länge sparas nu i tävlingens ark, så att de kan sorteras i rätt kategori. De andra ser dem bara om du säger ja till det, men den som sköter tävlingen kan se dem.</p><p class="dov">Efteråt kan du ta bort den gamla Skarmknappen i Genvägar.</p></section>':'')+
  (n===1&&!s.har?'<section class="kort"><p class="dov">Knappen kräver iOS 27. Fungerar den inte på din telefon kan du skriva in tiden själv i stället.</p><button class="k l" data-gammal="1">Jag har en äldre iPhone</button></section>':'')+
  (n<3&&(s.har||omg)?'<button class="k l" data-till="-1">'+(omg?'Avbryt':'Gör det senare')+'</button>':'')}
 // priset beror på om vinnaren och förloraren är vuxna eller barn
@@ -210,7 +222,8 @@ function mer(s,gammal){
  d('Regler','<p>Minst skärmtid per dag vinner månaden. Mest förlorar. Du behöver minst 10 dagar för att räknas.</p><p>Vinnaren utses sista söndagen i månaden klockan 18. Då räknas tiden till och med lördagen, och söndagen hör till nästa månad. Priser som gäller en vecka börjar på måndagen.</p><p>Tävlingen börjar 1 januari 2027.</p>')+
  d('Vilka appar räknas?','<p>'+(s.nej.length?'Räknas inte: '+x(s.nej.join(', '))+'. Allt annat räknas.':'Alla appar räknas.')+' Gäller lika för alla.</p>')+
  (utan.length?d('Gårdagen saknas för','<p>'+x(utan.join(', '))+'</p>'):'')+'</section>'+
- '<section class="kort"><h2>Om mig</h2>'+d('Vad sparas om mig?','<p>Ditt namn, din skärmtid per dag och vilka appar tiden gick till. I appen ser alla bara tid och kategorier. Den som sköter tävlingen kan se apparna i arket. Skriver du in tiden för hand sparas inga appar.</p>')+
+ '<section class="kort"><h2>Om mig</h2>'+d('Vad sparas om mig?','<p>Ditt namn, din skärmtid per dag och vilka appar tiden gick till. I appen ser alla din tid och dina kategorier. Dina appar ser de andra bara om du säger ja till det. Den som sköter tävlingen kan se apparna i arket. Skriver du in tiden för hand sparas inga appar.</p>')+
+ (s.nyknapp&&s.delar?d('Visa mina appar för familjen','<p>'+(s.delar[s.jag]==='ja'?'<b>På.</b> De andra kan se vilka appar du använder och hur länge.':'<b>Av.</b> De andra ser bara dina kategorier.')+'</p><button class="k l" data-dela="'+(s.delar[s.jag]==='ja'?'0">Sluta visa':'1">Visa mina appar')+'</button>'):'')+
  d('Lämna kampen','<form data-g="lämna"><p>Ditt namn och all din skärmtid raderas.</p><button class="k l">Radera mig</button></form>')+'</section>'}
 function ritaKnapp(s){
  const när=senastTxt(s);
@@ -224,12 +237,12 @@ function ritaAdmin(s){
  '<section class="kort"><h2>Bjud in</h2><label>Länk till familjen<input readonly value="'+x(s.inbjudan)+'"></label></section>'+
  '<section class="kort"><h2>Spelare</h2>'+(s.spelare.length?s.spelare.map(a=>'<details><summary>'+x(a.namn)+'</summary><form data-g="tabort"><label>Personlig länk, om den tappats bort<input readonly value="'+x(a.url)+'"></label><input type="hidden" name="v" value="'+x(a.namn)+'"><p class="dov">Tar du bort någon raderas också all inskickad tid.</p><button class="k l">Ta bort '+x(a.namn)+'</button></form></details>').join(''):'<p>Ingen har gått med än.</p>')+'</section>'}
 const LADDAR='<div class="ladda" role="status"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" style="stroke:var(--sp)" stroke-width="10"/><path class="snurr" d="M60 8a52 52 0 0 1 52 52" fill="none" style="stroke:var(--blk)" stroke-width="10" stroke-linecap="round"/><g class="hopp"><rect x="36" y="42" width="12" height="38" rx="5" fill="#d93a32"/><rect x="54" y="42" width="12" height="38" rx="5" fill="#2563eb"/><rect x="72" y="42" width="12" height="38" rx="5" fill="#138a52"/></g></svg><p>Hämtar ställningen</p></div>';
-function rita(s){NU=s;
+function rita(s){if(s!==NU)APPAR={};NU=s;
  if(s.typ==='admin')return ritaAdmin(s);
  if(s.typ==='fel')return M.innerHTML='<section class="kort"><h2>Länken fungerar inte</h2><p>Be om en ny i familjen.</p></section>';
  if(s.typ==='hejdå')return M.innerHTML='<section class="kort"><h2>Du är borttagen</h2><p>All din data är raderad.</p></section>';
  if(s.nyKod){KOD=s.nyKod;minns('kod',KOD);if(window.FRAM)history.replaceState(null,'','#k='+KOD)}
- if(s.typ==='med')return M.innerHTML='<h1>Skärmkampen</h1><section class="kort"><h2>Minst skärmtid vinner. Mest skärmtid bjuder.</h2><p>Skriv ditt namn så är du med. Inget konto och inget lösenord.</p><form data-g="med"><label>Namn<input name="v" maxlength="20" required autocomplete="given-name"></label>'+(s.fel?'<p role="alert"><b>'+x(s.fel)+'</b></p>':'')+'<button class="k">Jag är med</button></form><p class="dov">Familjen ser ditt namn, dina timmar per dag och vilka slags appar tiden går till, till exempel spel eller sociala medier. Vilka appar du använder och hur länge sparas i tävlingens ark, så att de kan sorteras i rätt kategori. De visas inte här, men den som sköter tävlingen kan se dem.</p></section>';
+ if(s.typ==='med')return M.innerHTML='<h1>Skärmkampen</h1><section class="kort"><h2>Minst skärmtid vinner. Mest skärmtid bjuder.</h2><p>Skriv ditt namn så är du med. Inget konto och inget lösenord.</p><form data-g="med"><label>Namn<input name="v" maxlength="20" required autocomplete="given-name"></label>'+(s.fel?'<p role="alert"><b>'+x(s.fel)+'</b></p>':'')+'<button class="k">Jag är med</button></form><p class="dov">Familjen ser ditt namn, dina timmar per dag och vilka slags appar tiden går till, till exempel spel eller sociala medier. Vilka appar du använder och hur länge sparas i tävlingens ark, så att de kan sorteras i rätt kategori. De andra ser dem bara om du säger ja till det, men den som sköter tävlingen kan se dem.</p></section>';
  const L=s.lista,topp=Math.max(1,...L.map(a=>a.snitt));
  const gammal=!s.har&&(s.hand||!!minns('gammal')),formen=handform('Skicka in min tid','g');
  // startguiden visas tills den nya knappen har skickat, eller när någon gör om den
@@ -249,12 +262,17 @@ function rita(s){NU=s;
  if(s.igårSaknas&&s.nyknapp)h+='<section class="kort" id="saknas"><div><h2>Gårdagen kom inte in</h2><p class="dov">Skicka nu, och kolla sedan att automationen är på.</p></div>'+länk(s)+'<button class="k l" data-till="3">Kolla automationen</button></section>';
  const rad=(a,i)=>'<li class="r val"><button data-vem="'+x(a.namn)+'" aria-label="Visa '+x(a.namn)+'"></button>'+ring(a.namn,a.färg,i===0)+'<div class="n"><span>'+(i<0?'':(i+1)+'. ')+x(a.namn)+'</span><span>'+tid(a.snitt)+'</span></div>'+(i<0?'<span class="dov">Räknas från 10 dagar, har '+a.dagar+'</span>':'<div class="s"><i style="width:'+Math.max(3,a.snitt/topp*100)+'%;background:'+FÄRG[a.färg]+'"></i></div>')+'</li>';
  if(L.length)h+='<section class="kort"><h2>Ställningen</h2><ol class="b">'+E.map(rad).join('')+rest.map(a=>rad(a,-1)).join('')+'</ol></section>';
+ if(s.nyknapp&&s.delar&&!s.delar[s.jag])h+='<section class="kort" id="dela"><div><h2>Visa dina appar för familjen?</h2><p class="dov">Då kan de andra se vilka appar du använder och hur länge. Du kan ändra dig under Mer.</p></div><div class="tva"><button class="k l" data-dela="1">Ja, visa</button><button class="k l" data-dela="0">Nej</button></div></section>';
  const w=(s.vinster||[])[0],ny=w&&(Date.parse(s.idag)-Date.parse(w.delas))/864e5<7&&w,q=ny?null:E.length>1?pris(s,E[0].namn,E[E.length-1].namn):null;
  if(ny)h+='<section class="kort" id="pris"><div><p class="dov">'+x(w.v)+' vann '+MÅN[w.månad-1]+'</p><h2>'+x(w.valt&&w.val.length>1?w.valt:w.kort||w.valt||'Priset')+'</h2></div><p>'+status(s,w)+'</p><button class="k l" data-flik="vinst">Visa vinsten</button></section>';
  else if(q)h+='<section class="kort" id="pris"><div><p class="dov">Priset den '+datum(s.delas)+'</p><h2>'+x(q.kort||q.val.join(' eller '))+'</h2></div><p><b>'+x(E[0].namn)+'</b> leder, <b>'+x(E[E.length-1].namn)+'</b> ligger sist.</p></section>';
  if(gammal)h+='<section class="kort">'+formen+'</section>';
  M.innerHTML=h}
-M.addEventListener('click',e=>{const q=e.target.closest('[data-flik],[data-per],[data-skift],[data-vem],[data-dag]');
+M.addEventListener('click',e=>{const kt=e.target.closest('[data-katt]');
+ if(kt){const k=kt.dataset.katt;öppen=öppen===k?'':k;for(const i in APPAR)if(APPAR[i]==='fel')delete APPAR[i];rita(NU);const n=[...M.querySelectorAll('[data-katt]')].find(b=>b.dataset.katt===k);if(n)n.focus({preventScroll:true});return}
+ const de=e.target.closest('[data-dela]');
+ if(de){const t=de.textContent;de.disabled=true;de.textContent='Vänta';return google.script.run.withSuccessHandler(rita).withFailureHandler(()=>{de.disabled=false;de.textContent=t+' (försök igen)'}).gor('dela',KOD,de.dataset.dela==='1')}
+ const q=e.target.closest('[data-flik],[data-per],[data-skift],[data-vem],[data-dag]');
  if(q&&!q.disabled){if(q.dataset.dag){const d=q.dataset.dag;if(flik==='stat'&&per==='dag'){skift=Math.round((Date.parse(D(NU.idag,-1))-Date.parse(d))/864e5)}else dagval=dagval===d?null:d;rita(NU);const n=M.querySelector('.st[data-dag="'+d+'"]');if(n)n.focus({preventScroll:true});return}if(q.dataset.vem){vem=q.dataset.vem;flik='stat';rita(NU);return scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}if(q.dataset.flik){flik=q.dataset.flik;vem=null;dagval=null;rita(NU);return scrollTo(0,0)}if(q.dataset.per){per=q.dataset.per;skift=0;dagval=null}if(q.dataset.skift)dagval=null,skift=Math.max(0,skift+ +q.dataset.skift);return rita(NU)}
  const o=e.target.closest('[data-gammal]');if(o){minns('gammal',o.dataset.gammal);minns('omg','');sättSteg(0);return rita(NU)}
  const upp=()=>{rita(NU);scrollTo(0,0)};
@@ -283,7 +301,7 @@ function hämtaAllt(){if(!KOD){M.innerHTML='<h1>Skärmkampen</h1><section class=
  .then(rita).catch(()=>{M.innerHTML='<h1>Skärmkampen</h1><section class="kort"><h2>Ingen kontakt</h2><p>Kolla att du har internet och försök igen.</p><button class="k" id="om">Försök igen</button></section>';document.getElementById('om').onclick=hämtaAllt})}
 hämtaAllt();
 // ny version av appen laddas av sig själv, även när telefonen har sparat den gamla
-const VERSION='2118805936f8';
+const VERSION='f2b3874d9a09';
 const kollaVersion=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[a-f0-9]{12}$/.test(v)&&v!==VERSION&&!location.search.includes(v))location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 kollaVersion();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')kollaVersion()});
