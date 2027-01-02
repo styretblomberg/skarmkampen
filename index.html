@@ -120,7 +120,7 @@ function applista(s,n,a,b,k){
  if(!Q){APPAR[id]='väntar';google.script.run.withSuccessHandler(q=>{APPAR[id]=q.typ==='appar'?q:'fel';if(NU===s)rita(s)}).withFailureHandler(()=>{APPAR[id]='fel';if(NU===s)rita(s)}).gor('personappar',KOD,{n,a,b})}
  if(!Q||Q==='väntar')return '<p class="ap dov" role="status">Hämtar apparna</p>';
  if(Q==='fel')return '<p class="ap dov">Apparna gick inte att hämta. Försök igen om en stund.</p>';
- if(Q.nej)return '<p class="ap dov">'+x(n)+' har inte valt att visa sina appar.</p>';
+ if(Q.nej)return '<p class="ap dov">'+x(n)+' visar inte sina appar.</p>';
  const c=Object.keys((s.kat||{})[n]||{}).filter(d=>d>=a&&d<=b).length||1,L=(Object.hasOwn(Q.kat,k)?Q.kat[k]:[]).map(q=>[q[0],q[1]/c]),V=L.filter(q=>q[1]>=.5),få=L.length-V.length;
  if(!L.length)return '<p class="ap dov">De här dagarna skickades utan appnamn.</p>';
  return '<ul class="ap">'+V.map(q=>'<li><span>'+x(q[0])+'</span><b>'+tid(q[1])+'</b></li>').join('')+(få?'<li class="dov">'+(V.length?'Och ':'')+få+(få===1?' app':' appar')+' under en minut</li>':'')+'</ul>'}
@@ -181,7 +181,7 @@ function ritaGuide(s,omg){
  3:['Kolla automationen','<p>'+(s.igårSaknas?'<b>Din tid skickades inte av sig själv.</b>':'<b>Din tid har kommit fram.</b> Kolla nu att den skickas av sig själv varje morgon.')+'</p><ol class="steg"><li>Öppna Genvägar och håll fingret på Skarmtiden.</li><li>Välj Redigera och sedan Automation.</li><li>Se till att automationen är påslagen.</li><li>Ta bort den gamla Skarmknappen, om du har kvar den.</li></ol><a class="k l" target="_top" href="shortcuts://">Öppna Genvägar</a><button class="k g" data-till="4">Den är påslagen</button>'],
  4:['Lägg appen på hemskärmen','<ol class="steg"><li>Tryck på Dela i Safari.</li><li>Välj Lägg till på hemskärmen.</li></ol><p>Öppna sedan Skärmkampen från ikonen. Har du den redan där är det bara att gå vidare.</p><button class="k g" data-till="0">Klart, öppna appen</button>']}[n];
  M.innerHTML='<header><h1>Kom igång</h1><p>Hej '+x(s.jag)+'. Steg '+n+' av '+antal+'.</p></header><div class="prick" aria-hidden="true">'+Array.from({length:antal},(_,i)=>'<i'+(i<n?' class="på"':'')+'></i>').join('')+'</div><section class="kort" id="guide"><h2>'+S[0]+'</h2>'+S[1]+'</section>'+
- (n===1&&s.har&&!s.nyknapp?'<section class="kort"><h2>Därför byter vi knapp</h2><p>Vilka appar du använder och hur länge sparas nu i tävlingens ark, så att de kan sorteras i rätt kategori. De andra ser dem bara om du säger ja till det, men den som sköter tävlingen kan se dem.</p><p class="dov">Efteråt kan du ta bort den gamla Skarmknappen i Genvägar.</p></section>':'')+
+ (n===1&&s.har&&!s.nyknapp?'<section class="kort"><h2>Därför byter vi knapp</h2><p>Vilka appar du använder och hur länge sparas nu i tävlingens ark, så att de kan sorteras i rätt kategori. De andra ser dem i appen. Det kan du stänga av under Mer, men den som sköter tävlingen kan se dem.</p><p class="dov">Efteråt kan du ta bort den gamla Skarmknappen i Genvägar.</p></section>':'')+
  (n===1&&!s.har?'<section class="kort"><p class="dov">Knappen kräver iOS 27. Fungerar den inte på din telefon kan du skriva in tiden själv i stället.</p><button class="k l" data-gammal="1">Jag har en äldre iPhone</button></section>':'')+
  (n<3&&(s.har||omg)?'<button class="k l" data-till="-1">'+(omg?'Avbryt':'Gör det senare')+'</button>':'')}
 // priset beror på om vinnaren och förloraren är vuxna eller barn
@@ -222,8 +222,8 @@ function mer(s,gammal){
  d('Regler','<p>Minst skärmtid per dag vinner månaden. Mest förlorar. Du behöver minst 10 dagar för att räknas.</p><p>Vinnaren utses sista söndagen i månaden klockan 18. Då räknas tiden till och med lördagen, och söndagen hör till nästa månad. Priser som gäller en vecka börjar på måndagen.</p><p>Tävlingen börjar 1 januari 2027.</p>')+
  d('Vilka appar räknas?','<p>'+(s.nej.length?'Räknas inte: '+x(s.nej.join(', '))+'. Allt annat räknas.':'Alla appar räknas.')+' Gäller lika för alla.</p>')+
  (utan.length?d('Gårdagen saknas för','<p>'+x(utan.join(', '))+'</p>'):'')+'</section>'+
- '<section class="kort"><h2>Om mig</h2>'+d('Vad sparas om mig?','<p>Ditt namn, din skärmtid per dag och vilka appar tiden gick till. I appen ser alla din tid och dina kategorier. Dina appar ser de andra bara om du säger ja till det. Den som sköter tävlingen kan se apparna i arket. Skriver du in tiden för hand sparas inga appar.</p>')+
- (s.nyknapp&&s.delar?d('Visa mina appar för familjen','<p>'+(s.delar[s.jag]==='ja'?'<b>På.</b> De andra kan se vilka appar du använder och hur länge.':'<b>Av.</b> De andra ser bara dina kategorier.')+'</p><button class="k l" data-dela="'+(s.delar[s.jag]==='ja'?'0">Sluta visa':'1">Visa mina appar')+'</button>'):'')+
+ '<section class="kort"><h2>Om mig</h2>'+d('Vad sparas om mig?','<p>Ditt namn, din skärmtid per dag och vilka appar tiden gick till. I appen ser alla din tid, dina kategorier och dina appar. Apparna kan du sluta visa här nedanför, men den som sköter tävlingen kan se dem i arket. Skriver du in tiden för hand sparas inga appar.</p>')+
+ (s.nyknapp&&s.delar?d('Visa mina appar för familjen','<p>'+(s.delar[s.jag]!=='nej'?'<b>På.</b> De andra kan se vilka appar du använder och hur länge.':'<b>Av.</b> De andra ser bara dina kategorier.')+'</p><button class="k l" data-dela="'+(s.delar[s.jag]!=='nej'?'0">Sluta visa':'1">Visa mina appar')+'</button>'):'')+
  d('Lämna kampen','<form data-g="lämna"><p>Ditt namn och all din skärmtid raderas.</p><button class="k l">Radera mig</button></form>')+'</section>'}
 function ritaKnapp(s){
  const när=senastTxt(s);
@@ -242,7 +242,7 @@ function rita(s){if(s!==NU)APPAR={};NU=s;
  if(s.typ==='fel')return M.innerHTML='<section class="kort"><h2>Länken fungerar inte</h2><p>Be om en ny i familjen.</p></section>';
  if(s.typ==='hejdå')return M.innerHTML='<section class="kort"><h2>Du är borttagen</h2><p>All din data är raderad.</p></section>';
  if(s.nyKod){KOD=s.nyKod;minns('kod',KOD);if(window.FRAM)history.replaceState(null,'','#k='+KOD)}
- if(s.typ==='med')return M.innerHTML='<h1>Skärmkampen</h1><section class="kort"><h2>Minst skärmtid vinner. Mest skärmtid bjuder.</h2><p>Skriv ditt namn så är du med. Inget konto och inget lösenord.</p><form data-g="med"><label>Namn<input name="v" maxlength="20" required autocomplete="given-name"></label>'+(s.fel?'<p role="alert"><b>'+x(s.fel)+'</b></p>':'')+'<button class="k">Jag är med</button></form><p class="dov">Familjen ser ditt namn, dina timmar per dag och vilka slags appar tiden går till, till exempel spel eller sociala medier. Vilka appar du använder och hur länge sparas i tävlingens ark, så att de kan sorteras i rätt kategori. De andra ser dem bara om du säger ja till det, men den som sköter tävlingen kan se dem.</p></section>';
+ if(s.typ==='med')return M.innerHTML='<h1>Skärmkampen</h1><section class="kort"><h2>Minst skärmtid vinner. Mest skärmtid bjuder.</h2><p>Skriv ditt namn så är du med. Inget konto och inget lösenord.</p><form data-g="med"><label>Namn<input name="v" maxlength="20" required autocomplete="given-name"></label>'+(s.fel?'<p role="alert"><b>'+x(s.fel)+'</b></p>':'')+'<button class="k">Jag är med</button></form><p class="dov">Familjen ser ditt namn, dina timmar per dag och vilka slags appar tiden går till, till exempel spel eller sociala medier. Vilka appar du använder och hur länge sparas i tävlingens ark, så att de kan sorteras i rätt kategori. De andra ser dem i appen. Det kan du stänga av under Mer, men den som sköter tävlingen kan se dem.</p></section>';
  const L=s.lista,topp=Math.max(1,...L.map(a=>a.snitt));
  const gammal=!s.har&&(s.hand||!!minns('gammal')),formen=handform('Skicka in min tid','g');
  // startguiden visas tills den nya knappen har skickat, eller när någon gör om den
@@ -262,7 +262,6 @@ function rita(s){if(s!==NU)APPAR={};NU=s;
  if(s.igårSaknas&&s.nyknapp)h+='<section class="kort" id="saknas"><div><h2>Gårdagen kom inte in</h2><p class="dov">Skicka nu, och kolla sedan att automationen är på.</p></div>'+länk(s)+'<button class="k l" data-till="3">Kolla automationen</button></section>';
  const rad=(a,i)=>'<li class="r val"><button data-vem="'+x(a.namn)+'" aria-label="Visa '+x(a.namn)+'"></button>'+ring(a.namn,a.färg,i===0)+'<div class="n"><span>'+(i<0?'':(i+1)+'. ')+x(a.namn)+'</span><span>'+tid(a.snitt)+'</span></div>'+(i<0?'<span class="dov">Räknas från 10 dagar, har '+a.dagar+'</span>':'<div class="s"><i style="width:'+Math.max(3,a.snitt/topp*100)+'%;background:'+FÄRG[a.färg]+'"></i></div>')+'</li>';
  if(L.length)h+='<section class="kort"><h2>Ställningen</h2><ol class="b">'+E.map(rad).join('')+rest.map(a=>rad(a,-1)).join('')+'</ol></section>';
- if(s.nyknapp&&s.delar&&!s.delar[s.jag])h+='<section class="kort" id="dela"><div><h2>Visa dina appar för familjen?</h2><p class="dov">Då kan de andra se vilka appar du använder och hur länge. Du kan ändra dig under Mer.</p></div><div class="tva"><button class="k l" data-dela="1">Ja, visa</button><button class="k l" data-dela="0">Nej</button></div></section>';
  const w=(s.vinster||[])[0],ny=w&&(Date.parse(s.idag)-Date.parse(w.delas))/864e5<7&&w,q=ny?null:E.length>1?pris(s,E[0].namn,E[E.length-1].namn):null;
  if(ny)h+='<section class="kort" id="pris"><div><p class="dov">'+x(w.v)+' vann '+MÅN[w.månad-1]+'</p><h2>'+x(w.valt&&w.val.length>1?w.valt:w.kort||w.valt||'Priset')+'</h2></div><p>'+status(s,w)+'</p><button class="k l" data-flik="vinst">Visa vinsten</button></section>';
  else if(q)h+='<section class="kort" id="pris"><div><p class="dov">Priset den '+datum(s.delas)+'</p><h2>'+x(q.kort||q.val.join(' eller '))+'</h2></div><p><b>'+x(E[0].namn)+'</b> leder, <b>'+x(E[E.length-1].namn)+'</b> ligger sist.</p></section>';
@@ -301,7 +300,7 @@ function hämtaAllt(){if(!KOD){M.innerHTML='<h1>Skärmkampen</h1><section class=
  .then(rita).catch(()=>{M.innerHTML='<h1>Skärmkampen</h1><section class="kort"><h2>Ingen kontakt</h2><p>Kolla att du har internet och försök igen.</p><button class="k" id="om">Försök igen</button></section>';document.getElementById('om').onclick=hämtaAllt})}
 hämtaAllt();
 // ny version av appen laddas av sig själv, även när telefonen har sparat den gamla
-const VERSION='f2b3874d9a09';
+const VERSION='9975e5d08f31';
 const kollaVersion=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[a-f0-9]{12}$/.test(v)&&v!==VERSION&&!location.search.includes(v))location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 kollaVersion();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')kollaVersion()});
